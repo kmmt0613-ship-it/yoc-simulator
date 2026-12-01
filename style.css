@@ -305,25 +305,55 @@ input[type="range"]:focus-visible { outline: 2px solid var(--navy); outline-offs
 
 .section-title { font-size: 20px; color: var(--navy); margin: 0 0 4px; }
 .section-lead { margin: 0 0 16px; color: var(--muted); font-size: 14px; }
-.pr-label { display: inline-block; margin-left: 6px; padding: 0 6px; border: 1px solid var(--muted); border-radius: 4px; font-size: 11px; line-height: 1.6; }
-.cta-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-.cta-card { display: flex; flex-direction: column; padding: 20px; }
-.cta-badge {
+/* PR表記（ステマ規制対応） */
+.pr-notice { margin: 0 0 10px; font-size: 12px; color: var(--muted); line-height: 1.6; }
+.pr-notice--hero { margin: 12px 0 0; color: rgba(255, 255, 255, 0.62); }
+
+/* おすすめの証券口座・配当管理ツール */
+.services { margin-top: 32px; }
+.service-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.service-card {
+  position: relative; display: flex; flex-direction: column; padding: 22px 20px 20px;
+  border-top: 4px solid var(--navy);
+}
+.service-card:nth-child(3) { border-top-color: var(--emerald); }
+.service-rank {
+  position: absolute; top: 16px; right: 16px; display: grid; place-items: center;
+  width: 28px; height: 28px; border-radius: 50%; background: var(--navy-soft); color: var(--navy);
+  font-size: 13px; font-weight: 700;
+}
+.service-badge {
   align-self: flex-start; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
   background: var(--emerald-soft); color: var(--emerald-dark);
 }
-.cta-card h3 { margin: 10px 0 6px; font-size: 18px; color: var(--navy); }
-.cta-card p { margin: 0 0 16px; font-size: 14px; color: var(--muted); flex: 1; }
-.cta-btn {
-  display: block; text-align: center; padding: 11px; border-radius: 10px; text-decoration: none;
-  background: var(--navy); color: #fff; font-weight: 700; font-size: 14px; transition: background .15s;
+.service-card h3 { margin: 10px 0 10px; font-size: 18px; color: var(--navy); }
+.service-points { list-style: none; margin: 0 0 18px; padding: 0; flex: 1; }
+.service-points li {
+  position: relative; padding-left: 24px; margin-bottom: 8px; font-size: 14px; line-height: 1.6;
 }
-.cta-btn:hover { background: var(--navy-dark); }
+.service-points li::before {
+  content: ""; position: absolute; left: 2px; top: 5px; width: 14px; height: 14px; border-radius: 50%;
+  background: var(--emerald);
+}
+.service-points li::after {
+  content: ""; position: absolute; left: 7px; top: 8px; width: 4px; height: 7px;
+  border-right: 2px solid #fff; border-bottom: 2px solid #fff; transform: rotate(45deg);
+}
+.service-note { margin: 12px 0 0; font-size: 12px; color: var(--muted); }
+.cta-btn {
+  display: block; text-align: center; padding: 12px; border-radius: 10px; text-decoration: none;
+  background: var(--emerald); color: #fff; font-weight: 700; font-size: 14px; transition: background .15s;
+}
+.cta-btn:hover { background: var(--emerald-dark); }
+.cta-btn:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
 
 /* Footer */
 .site-footer { margin-top: 56px; padding: 32px 0 24px; background: #0f1d47; color: #c7d0e4; font-size: 13px; }
 .site-footer h2 { font-size: 15px; color: #fff; margin: 0 0 8px; }
-.site-footer p { margin: 0 0 8px; }
+.site-footer p { margin: 0 0 8px; line-height: 1.8; }
+.site-footer strong { color: #e5eaf5; font-weight: 500; }
+.footer-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+.footer-block { scroll-margin-top: 72px; }
 .copyright { margin-top: 20px !important; text-align: center; color: #8d99b8; }
 
 /* Responsive */
@@ -344,7 +374,8 @@ input[type="range"]:focus-visible { outline: 2px solid var(--navy); outline-offs
   .summary-cards { grid-template-columns: 1fr; gap: 12px; }
   .summary-card { padding: 14px 16px; }
   .chart-wrap { height: 280px; }
-  .cta-grid { grid-template-columns: 1fr; }
+  .service-grid { grid-template-columns: 1fr; gap: 12px; }
+  .footer-grid { grid-template-columns: 1fr; gap: 16px; }
   .example-steps { grid-template-columns: 1fr; gap: 6px; }
   .example-arrow { transform: rotate(90deg); }
   .compare-grid, .preset-guide { grid-template-columns: 1fr; }
