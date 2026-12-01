@@ -1,0 +1,394 @@
+(function () {
+  'use strict';
+
+  var TAX_RATE = 0.20315;
+  var COLOR_NAVY = '#1e3a8a';
+  var COLOR_EMERALD = '#059669';
+
+  // 入力項目の定義（範囲・刻み・デフォルト・URLキー）
+  var FIELDS = {
+    initial: { min: 0, max: 10000, step: 1, def: 100, q: 'i', decimals: 0 },
+    annual: { min: 0, max: 1000, step: 1, def: 30, q: 'a', decimals: 0 },
+    yield: { min: 0.1, max: 15, step: 0.1, def: 3.5, q: 'y', decimals: 1 },
+    growth: { min: 0, max: 20, step: 0.5, def: 5.0, q: 'g', decimals: 1 },
+    years: { min: 1, max: 40, step: 1, def: 20, q: 'n', decimals: 0 }
+  };
+
+  var PRESETS = {
+    stable: { initial: 100, annual: 30, yield: 4.0, growth: 3.0, years: 20, account: 'nisa', reinvest: true },
+    growth: { initial: 100, annual: 30, yield: 2.5, growth: 10.0, years: 20, account: 'nisa', reinvest: true },
+    nisaMax: { initial: 1800, annual: 0, yield: 3.5, growth: 5.0, years: 20, account: 'nisa', reinvest: true }
+  };
+
+  var state = {
+    initial: FIELDS.initial.def,
+    annual: FIELDS.annual.def,
+    yield: FIELDS.yield.def,
+    growth: FIELDS.growth.def,
+    years: FIELDS.years.def,
+    account: 'nisa',
+    reinvest: true
+  };
+
+  var chart = null;
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* ---------- ユーティリティ ---------- */
+  function clamp(v, min, max) { return Math.min(max, Math.max(min, v)); }
+
+  function normalize(key, raw) {
+    var f = FIELDS[key];
+    var v = parseFloat(raw);
+    if (!isFinite(v)) v = f.def;
+    v = clamp(v, f.min, f.max);
+    var p = Math.pow(10, f.decimals);
+    return Math.round(v * p) / p;
+  }
+
+  var fmtCache = {};
+  function fmt(v, d) {
+    if (!fmtCache[d]) {
+      fmtCache[d] = new Intl.NumberFormat('ja-JP', { minimumFractionDigits: d, maximumFractionDigits: d });
+    }
+    return fmtCache[d].format(v);
+  }
+
+  /* ---------- 計算ロジック ---------- */
+  function simulate(p) {
+    var T = p.account === 'taxable' ? TAX_RATE : 0;
+    var y0 = p.yield / 100;
+    var g = p.growth / 100;
+    var rows = [];
+    var principal = 0, pre = 0, post = 0, cum = 0;
+
+    for (var t = 1; t <= p.years; t++) {
+      if (t === 1) {
+        principal = p.initial;
+        pre = p.initial * y0;
+      } else {
+        var reinvestAmt = p.reinvest ? post : 0; // 前年の税引後配当
+        principal = principal + p.annual;
+        pre = pre * (1 + g) + (p.annual + reinvestAmt) * y0;
+      }
+      post = pre * (1 - T);
+      cum += post;
+      rows.push({
+        year: t,
+        principal: principal,
+        pre: pre,
+        post: post,
+        yoc: principal > 0 ? (pre / principal) * 100 : 0,
+        cum: cum
+      });
+    }
+    return rows;
+  }
+
+  /* ---------- 描画 ---------- */
+  function renderSummary(rows) {
+    var last = rows[rows.length - 1];
+    $('sum-final-div').textContent = fmt(last.post, 1);
+    $('sum-monthly').textContent = fmt(last.post / 12, 2);
+    $('sum-yoc').textContent = fmt(last.yoc, 2);
+    $('sum-yield0').textContent = fmt(state.yield, 1);
+    $('sum-total').textContent = fmt(last.cum, 1);
+    $('sum-principal').textContent = fmt(last.principal, 0);
+  }
+
+  function renderTable(rows) {
+    var html = '';
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i];
+      html += '<tr>' +
+        '<td>' + r.year + '</td>' +
+        '<td>' + fmt(r.principal, 0) + '</td>' +
+        '<td>' + fmt(r.pre, 2) + '</td>' +
+        '<td>' + fmt(r.post, 2) + '</td>' +
+        '<td class="yoc">' + fmt(r.yoc, 2) + '</td>' +
+        '<td>' + fmt(r.cum, 2) + '</td>' +
+        '</tr>';
+    }
+    $('table-body').innerHTML = html;
+  }
+
+  function renderChart(rows) {
+    if (typeof Chart === 'undefined') return; // CDN読み込み失敗時もテーブル等は動作させる
+
+    var labels = rows.map(function (r) { return r.year + '年目'; });
+    var divs = rows.map(function (r) { return Math.round(r.post * 100) / 100; });
+    var yocs = rows.map(function (r) { return Math.round(r.yoc * 100) / 100; });
+    var isMobile = window.matchMedia('(max-width: 720px)').matches;
+
+    if (chart) {
+      chart.data.labels = labels;
+      chart.data.datasets[0].data = divs;
+      chart.data.datasets[1].data = yocs;
+      chart.data.datasets[1].pointRadius = rows.length > 25 || isMobile ? 0 : 3;
+      chart.update();
+      return;
+    }
+
+    Chart.defaults.font.family = '"Noto Sans JP", -apple-system, BlinkMacSystemFont, sans-serif';
+    Chart.defaults.color = '#6b7280';
+
+    chart = new Chart($('chart'), {
+      data: {
+        labels: labels,
+        datasets: [
+          {
+            type: 'bar',
+            label: '年間配当金（税引後）',
+            data: divs,
+            yAxisID: 'yDiv',
+            backgroundColor: 'rgba(30, 58, 138, 0.85)',
+            hoverBackgroundColor: COLOR_NAVY,
+            borderRadius: 4,
+            maxBarThickness: 28,
+            order: 2
+          },
+          {
+            type: 'line',
+            label: 'YOC',
+            data: yocs,
+            yAxisID: 'yYoc',
+            borderColor: COLOR_EMERALD,
+            backgroundColor: COLOR_EMERALD,
+            borderWidth: 2.5,
+            pointRadius: rows.length > 25 || isMobile ? 0 : 3,
+            pointHoverRadius: 5,
+            pointBackgroundColor: '#fff',
+            pointBorderWidth: 2,
+            tension: 0.25,
+            order: 1
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: { duration: 250 },
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: '#0f1d47',
+            padding: 10,
+            titleFont: { weight: '700' },
+            callbacks: {
+              label: function (ctx) {
+                return ctx.dataset.yAxisID === 'yYoc'
+                  ? ' YOC: ' + fmt(ctx.parsed.y, 2) + '%'
+                  : ' 年間配当金（税引後）: ' + fmt(ctx.parsed.y, 2) + '万円';
+              }
+            }
+          }
+        },
+        scales: {
+          x: {
+            grid: { display: false },
+            ticks: { autoSkip: true, maxRotation: 0, autoSkipPadding: 8 }
+          },
+          yDiv: {
+            type: 'linear',
+            position: 'left',
+            beginAtZero: true,
+            grid: { color: '#eef0f4' },
+            border: { display: false },
+            title: { display: !isMobile, text: '年間配当金（万円）', color: COLOR_NAVY },
+            ticks: { color: COLOR_NAVY, callback: function (v) { return fmt(v, 0); } }
+          },
+          yYoc: {
+            type: 'linear',
+            position: 'right',
+            beginAtZero: true,
+            grid: { drawOnChartArea: false },
+            border: { display: false },
+            title: { display: !isMobile, text: 'YOC（%）', color: COLOR_EMERALD },
+            ticks: { color: COLOR_EMERALD, callback: function (v) { return v + '%'; } }
+          }
+        }
+      }
+    });
+  }
+
+  var rafId = 0;
+  function update() {
+    // 連続したスライダー操作を1フレームにまとめる
+    if (rafId) return;
+    rafId = requestAnimationFrame(function () {
+      rafId = 0;
+      var rows = simulate(state);
+      renderSummary(rows);
+      renderChart(rows);
+      renderTable(rows);
+    });
+  }
+
+  /* ---------- 入力UIとの同期 ---------- */
+  function setRangeFill(el) {
+    var min = parseFloat(el.min), max = parseFloat(el.max);
+    var pct = ((parseFloat(el.value) - min) / (max - min)) * 100;
+    el.style.setProperty('--pct', clamp(pct, 0, 100) + '%');
+  }
+
+  function syncField(key, skipNumber) {
+    var v = state[key];
+    var range = $(key + '-range');
+    var num = $(key + '-num');
+    range.value = v;
+    setRangeFill(range);
+    if (!skipNumber) num.value = FIELDS[key].decimals ? v.toFixed(FIELDS[key].decimals) : String(v);
+  }
+
+  function syncAll() {
+    Object.keys(FIELDS).forEach(function (k) { syncField(k); });
+    var radios = document.querySelectorAll('input[name="account"]');
+    for (var i = 0; i < radios.length; i++) radios[i].checked = radios[i].value === state.account;
+    $('reinvest').checked = state.reinvest;
+    $('reinvest-text').textContent = state.reinvest ? 'ON' : 'OFF';
+  }
+
+  function markActivePreset() {
+    var btns = document.querySelectorAll('.preset-btn');
+    for (var i = 0; i < btns.length; i++) {
+      var p = PRESETS[btns[i].getAttribute('data-preset')];
+      var match = Object.keys(p).every(function (k) { return p[k] === state[k]; });
+      btns[i].classList.toggle('active', match);
+      btns[i].setAttribute('aria-pressed', match ? 'true' : 'false');
+    }
+  }
+
+  function onChange() {
+    markActivePreset();
+    clearShareMsg();
+    update();
+  }
+
+  function bindInputs() {
+    Object.keys(FIELDS).forEach(function (key) {
+      var range = $(key + '-range');
+      var num = $(key + '-num');
+
+      range.addEventListener('input', function () {
+        state[key] = normalize(key, range.value);
+        syncField(key);
+        onChange();
+      });
+
+      // 入力途中（空欄など）はnumber欄を書き換えずに計算だけ反映
+      num.addEventListener('input', function () {
+        if (num.value === '' || !isFinite(parseFloat(num.value))) return;
+        state[key] = normalize(key, num.value);
+        syncField(key, true);
+        onChange();
+      });
+
+      // フォーカスが外れたら範囲内の値に整形
+      num.addEventListener('change', function () {
+        state[key] = normalize(key, num.value);
+        syncField(key);
+        onChange();
+      });
+    });
+
+    var radios = document.querySelectorAll('input[name="account"]');
+    for (var i = 0; i < radios.length; i++) {
+      radios[i].addEventListener('change', function (e) {
+        if (e.target.checked) { state.account = e.target.value; onChange(); }
+      });
+    }
+
+    $('reinvest').addEventListener('change', function (e) {
+      state.reinvest = e.target.checked;
+      $('reinvest-text').textContent = state.reinvest ? 'ON' : 'OFF';
+      onChange();
+    });
+
+    var presetBtns = document.querySelectorAll('.preset-btn');
+    for (var j = 0; j < presetBtns.length; j++) {
+      presetBtns[j].addEventListener('click', function (e) {
+        var p = PRESETS[e.currentTarget.getAttribute('data-preset')];
+        Object.keys(p).forEach(function (k) { state[k] = p[k]; });
+        syncAll();
+        onChange();
+      });
+    }
+
+    $('share-btn').addEventListener('click', share);
+  }
+
+  /* ---------- URL共有 ---------- */
+  function buildQuery() {
+    var params = new URLSearchParams();
+    Object.keys(FIELDS).forEach(function (k) { params.set(FIELDS[k].q, String(state[k])); });
+    params.set('acc', state.account);
+    params.set('r', state.reinvest ? '1' : '0');
+    return params.toString();
+  }
+
+  function restoreFromQuery() {
+    var params = new URLSearchParams(window.location.search);
+    Object.keys(FIELDS).forEach(function (k) {
+      if (params.has(FIELDS[k].q)) state[k] = normalize(k, params.get(FIELDS[k].q));
+    });
+    var acc = params.get('acc');
+    if (acc === 'nisa' || acc === 'taxable') state.account = acc;
+    var r = params.get('r');
+    if (r === '0' || r === '1') state.reinvest = r === '1';
+  }
+
+  var shareTimer = 0;
+  function showShareMsg(msg) {
+    var el = $('share-msg');
+    el.textContent = msg;
+    clearTimeout(shareTimer);
+    shareTimer = setTimeout(function () { el.textContent = ''; }, 4000);
+  }
+  function clearShareMsg() {
+    if ($('share-msg').textContent) { clearTimeout(shareTimer); $('share-msg').textContent = ''; }
+  }
+
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  function share() {
+    var url = window.location.origin + window.location.pathname + '?' + buildQuery();
+    try { history.replaceState(null, '', url); } catch (e) { /* file:// 等では無視 */ }
+
+    var done = function () { showShareMsg('URLをコピーしました。このURLを開くと同じ条件で表示されます。'); };
+    var fail = function () { showShareMsg(fallbackCopy(url) ? 'URLをコピーしました。' : 'コピーできませんでした。アドレスバーのURLをご利用ください。'); };
+
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(url).then(done, fail);
+    } else {
+      fail();
+    }
+  }
+
+  /* ---------- 初期化 ---------- */
+  function init() {
+    $('year').textContent = new Date().getFullYear();
+    restoreFromQuery();
+    syncAll();
+    bindInputs();
+    markActivePreset();
+    update();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();

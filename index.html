@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>高配当株の増配率＆YOC（取得利回り）推移シミュレーター｜新NISA対応</title>
+  <meta name="description" content="高配当株・連続増配株の年間配当金とYOC（取得利回り）の推移を無料でシミュレーション。初期投資額・追加投資・配当利回り・増配率・配当再投資・新NISA/特定口座を入力するだけで、将来の配当金と累計受取額をグラフと表で確認できます。">
+  <meta name="keywords" content="YOC,取得利回り,増配率,高配当株,連続増配,配当金シミュレーション,新NISA,配当再投資">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#1e3a8a">
+  <!-- 公開URLが確定したら差し替えてください -->
+  <link rel="canonical" href="https://example.com/">
+
+  <!-- OGP -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:site_name" content="YOCシミュレーター">
+  <meta property="og:title" content="高配当株の増配率＆YOC（取得利回り）推移シミュレーター">
+  <meta property="og:description" content="増配率と配当再投資で、あなたの取得利回り（YOC）は何%まで育つ？新NISA対応の無料シミュレーター。">
+  <meta property="og:url" content="https://example.com/">
+  <meta property="og:image" content="https://example.com/ogp.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="高配当株の増配率＆YOC（取得利回り）推移シミュレーター">
+  <meta name="twitter:description" content="増配率と配当再投資で、取得利回り（YOC）の推移を無料シミュレーション。新NISA対応。">
+  <meta name="twitter:image" content="https://example.com/ogp.png">
+
+  <!-- 構造化データ -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "高配当株の増配率＆YOC（取得利回り）推移シミュレーター",
+        "url": "https://example.com/",
+        "applicationCategory": "FinanceApplication",
+        "operatingSystem": "All",
+        "inLanguage": "ja",
+        "description": "高配当株・連続増配株の年間配当金とYOC（取得利回り）の推移をシミュレーションする無料ツール。",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "JPY" }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "YOC（取得利回り）とは何ですか？",
+            "acceptedAnswer": { "@type": "Answer", "text": "YOC（Yield on Cost）は、現在受け取っている年間配当金を、自分が実際に投じた元本（取得価額）で割った利回りです。増配が続くと、株価に関係なくYOCは上昇していきます。" }
+          },
+          {
+            "@type": "Question",
+            "name": "配当利回りとYOCの違いは何ですか？",
+            "acceptedAnswer": { "@type": "Answer", "text": "配当利回りは現在の株価を基準にした利回り、YOCは自分の取得価額を基準にした利回りです。長期保有で増配が続くほど、YOCは購入時の配当利回りより高くなります。" }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="./" class="logo" aria-label="トップへ">
+        <span class="logo-mark" aria-hidden="true">Y</span>
+        <span class="logo-text">YOCシミュレーター</span>
+      </a>
+      <nav class="header-nav" aria-label="ページ内リンク">
+        <a href="#tool">シミュレーター</a>
+        <a href="#about">YOCとは</a>
+        <a href="#services">おすすめ口座</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <p class="hero-eyebrow">新NISA対応・無料・登録不要</p>
+        <h1>高配当株の<span class="nowrap">増配率＆YOC</span><span class="nowrap">（取得利回り）</span>推移シミュレーター</h1>
+        <p class="hero-lead">増配と配当再投資で、あなたの「取得利回り」は何%まで育つのか。入力するだけで、将来の配当金・YOC・累計受取額をすぐに確認できます。</p>
+      </div>
+    </section>
+
+    <section id="tool" class="container tool" aria-label="シミュレーター">
+      <div class="tool-grid">
+        <!-- 入力パネル -->
+        <form class="panel input-panel" id="sim-form" autocomplete="off" onsubmit="return false;">
+          <h2 class="panel-title">条件を入力</h2>
+
+          <div class="presets" role="group" aria-label="プリセット">
+            <button type="button" class="preset-btn" data-preset="stable">
+              <span class="preset-name">高配当・安定型</span>
+              <span class="preset-desc">利回り4.0%／増配3.0%</span>
+            </button>
+            <button type="button" class="preset-btn" data-preset="growth">
+              <span class="preset-name">連続増配・成長型</span>
+              <span class="preset-desc">利回り2.5%／増配10.0%</span>
+            </button>
+            <button type="button" class="preset-btn" data-preset="nisaMax">
+              <span class="preset-name">新NISA満額一括</span>
+              <span class="preset-desc">1,800万円／増配5.0%</span>
+            </button>
+          </div>
+
+          <div class="field">
+            <div class="field-head">
+              <label for="initial-num">初期投資額</label>
+              <div class="num-wrap"><input type="number" id="initial-num" data-key="initial" min="0" max="10000" step="1" inputmode="numeric"><span class="unit">万円</span></div>
+            </div>
+            <input type="range" id="initial-range" data-key="initial" min="0" max="10000" step="10" aria-label="初期投資額スライダー">
+          </div>
+
+          <div class="field">
+            <div class="field-head">
+              <label for="annual-num">年間追加投資額</label>
+              <div class="num-wrap"><input type="number" id="annual-num" data-key="annual" min="0" max="1000" step="1" inputmode="numeric"><span class="unit">万円</span></div>
+            </div>
+            <input type="range" id="annual-range" data-key="annual" min="0" max="1000" step="1" aria-label="年間追加投資額スライダー">
+          </div>
+
+          <div class="field">
+            <div class="field-head">
+              <label for="yield-num">初期配当利回り</label>
+              <div class="num-wrap"><input type="number" id="yield-num" data-key="yield" min="0.1" max="15" step="0.1" inputmode="decimal"><span class="unit">%</span></div>
+            </div>
+            <input type="range" id="yield-range" data-key="yield" min="0.1" max="15" step="0.1" aria-label="初期配当利回りスライダー">
+          </div>
+
+          <div class="field">
+            <div class="field-head">
+              <label for="growth-num">年間増配率</label>
+              <div class="num-wrap"><input type="number" id="growth-num" data-key="growth" min="0" max="20" step="0.5" inputmode="decimal"><span class="unit">%</span></div>
+            </div>
+            <input type="range" id="growth-range" data-key="growth" min="0" max="20" step="0.5" aria-label="年間増配率スライダー">
+          </div>
+
+          <div class="field">
+            <div class="field-head">
+              <label for="years-num">運用年数</label>
+              <div class="num-wrap"><input type="number" id="years-num" data-key="years" min="1" max="40" step="1" inputmode="numeric"><span class="unit">年</span></div>
+            </div>
+            <input type="range" id="years-range" data-key="years" min="1" max="40" step="1" aria-label="運用年数スライダー">
+          </div>
+
+          <fieldset class="field">
+            <legend>口座区分</legend>
+            <div class="segmented">
+              <label class="seg-option">
+                <input type="radio" name="account" value="nisa" checked>
+                <span>新NISA<small>非課税</small></span>
+              </label>
+              <label class="seg-option">
+                <input type="radio" name="account" value="taxable">
+                <span>特定口座<small>税率20.315%</small></span>
+              </label>
+            </div>
+          </fieldset>
+
+          <div class="field toggle-field">
+            <span class="toggle-label" id="reinvest-label">配当再投資</span>
+            <label class="switch">
+              <input type="checkbox" id="reinvest" checked aria-labelledby="reinvest-label">
+              <span class="slider" aria-hidden="true"></span>
+              <span class="switch-text" id="reinvest-text">ON</span>
+            </label>
+          </div>
+
+          <button type="button" class="share-btn" id="share-btn">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M3.9 12a3.1 3.1 0 0 1 3.1-3.1h4V7H7a5 5 0 0 0 0 10h4v-1.9H7A3.1 3.1 0 0 1 3.9 12zM8 13h8v-2H8v2zm9-6h-4v1.9h4a3.1 3.1 0 0 1 0 6.2h-4V17h4a5 5 0 0 0 0-10z"/></svg>
+            URLで結果を共有
+          </button>
+          <p class="share-msg" id="share-msg" role="status" aria-live="polite"></p>
+        </form>
+
+        <!-- 結果パネル -->
+        <div class="results">
+          <div class="summary-cards">
+            <article class="card summary-card">
+              <h3>最終年の年間配当金<small>（税引後）</small></h3>
+              <p class="card-value"><span id="sum-final-div">-</span><span class="card-unit">万円</span></p>
+              <p class="card-sub">月額換算 <strong id="sum-monthly">-</strong> 万円</p>
+            </article>
+            <article class="card summary-card accent">
+              <h3>最終年のYOC<small>（取得利回り）</small></h3>
+              <p class="card-value"><span id="sum-yoc">-</span><span class="card-unit">%</span></p>
+              <p class="card-sub">初期利回り <strong id="sum-yield0">-</strong>% から</p>
+            </article>
+            <article class="card summary-card">
+              <h3>累計受取配当金<small>（税引後）</small></h3>
+              <p class="card-value"><span id="sum-total">-</span><span class="card-unit">万円</span></p>
+              <p class="card-sub">自己資金累計 <strong id="sum-principal">-</strong> 万円</p>
+            </article>
+          </div>
+
+          <div class="panel chart-panel">
+            <div class="panel-head">
+              <h2 class="panel-title">年間配当金とYOCの推移</h2>
+              <div class="legend" aria-hidden="true">
+                <span class="legend-item"><i class="lg-bar"></i>年間配当金（税引後・万円）</span>
+                <span class="legend-item"><i class="lg-line"></i>YOC（%）</span>
+              </div>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="chart" role="img" aria-label="年間配当金とYOCの推移グラフ"></canvas>
+            </div>
+          </div>
+
+          <div class="panel table-panel">
+            <h2 class="panel-title">年別詳細</h2>
+            <div class="table-scroll" tabindex="0" aria-label="年別詳細テーブル（横スクロール可）">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th scope="col">年目</th>
+                    <th scope="col">自己資金累計<span>（万円）</span></th>
+                    <th scope="col">年間配当<span>税引前（万円）</span></th>
+                    <th scope="col">年間配当<span>税引後（万円）</span></th>
+                    <th scope="col">YOC<span>（%）</span></th>
+                    <th scope="col">累計配当<span>税引後（万円）</span></th>
+                  </tr>
+                </thead>
+                <tbody id="table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 解説 -->
+    <section id="about" class="container content">
+      <article class="panel prose">
+        <h2>YOC（取得利回り）とは？</h2>
+        <p><strong>YOC（Yield on Cost）</strong>とは、現在受け取っている年間配当金を、<strong>自分が実際に投じた元本（取得価額）</strong>で割った利回りのことです。</p>
+        <div class="formula">YOC（%）＝ 年間配当金 ÷ 自己資金累計 × 100</div>
+        <p>例えば、配当利回り4%の株を100万円分購入した場合、最初の年間配当は4万円（YOC 4%）です。その後、企業が毎年5%ずつ増配を続けると、15年後には年間配当が約8.3万円となり、<strong>YOCは約8.3%</strong>まで上昇します。株価がいくらになっていても、自分にとっての利回りは育ち続けるのが特徴です。</p>
+        <h3>配当利回りとの違い</h3>
+        <ul>
+          <li><strong>配当利回り</strong>：「現在の株価」に対する利回り。株価が上がると下がる。</li>
+          <li><strong>YOC</strong>：「自分の取得価額」に対する利回り。増配が続けば上がり続ける。</li>
+        </ul>
+        <p>そのため、高配当株投資では「今の利回りが高いか」だけでなく、「増配が続くか（増配率）」が長期の成果を大きく左右します。</p>
+
+        <h2>計算の前提条件</h2>
+        <ul>
+          <li>1年目の配当は「初期投資額 × 初期配当利回り」で計算します。</li>
+          <li>2年目以降、保有株の配当は毎年「年間増配率」の分だけ増加すると仮定します。</li>
+          <li>毎年の追加投資と再投資分は、<strong>初期配当利回りと同じ利回り</strong>で新たに買い増すと仮定します。</li>
+          <li>配当再投資ONの場合、前年の<strong>税引後</strong>配当をすべて再投資します（再投資分は自己資金累計に含みません）。</li>
+          <li>特定口座では配当に一律20.315%（所得税・復興特別所得税15.315%＋住民税5%）が課税されるものとし、外国税や配当控除は考慮していません。</li>
+          <li>新NISAは非課税として計算しています。年間投資枠（360万円）・生涯投資枠（1,800万円）の上限チェックは行っていません。</li>
+          <li>株価の変動、減配・無配、売買手数料、為替の影響は考慮していません。</li>
+          <li>YOCは「税引前配当 ÷ 自己資金累計」で算出しています。</li>
+        </ul>
+      </article>
+    </section>
+
+    <!-- CTA -->
+    <section id="services" class="container content">
+      <h2 class="section-title">配当投資を始めるなら</h2>
+      <p class="section-lead">新NISAで高配当株・連続増配株に投資できる証券口座の例です。<span class="pr-label">PR</span></p>
+      <div class="cta-grid">
+        <article class="card cta-card">
+          <span class="cta-badge">新NISA対応</span>
+          <h3>〇〇証券</h3>
+          <p>ここに証券口座の特徴を記載します。（例：国内株の売買手数料無料、単元未満株に対応など）</p>
+          <a href="#" class="cta-btn" rel="nofollow sponsored">口座開設はこちら（無料）</a>
+        </article>
+        <article class="card cta-card">
+          <span class="cta-badge">米国株に強い</span>
+          <h3>△△証券</h3>
+          <p>ここに証券口座の特徴を記載します。（例：米国連続増配株の取扱銘柄数、為替手数料など）</p>
+          <a href="#" class="cta-btn" rel="nofollow sponsored">口座開設はこちら（無料）</a>
+        </article>
+        <article class="card cta-card">
+          <span class="cta-badge">配当管理</span>
+          <h3>□□（配当管理アプリ）</h3>
+          <p>ここに関連サービスの説明を記載します。（例：保有銘柄の配当金・YOCを自動で集計）</p>
+          <a href="#" class="cta-btn" rel="nofollow sponsored">詳しく見る</a>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <h2>免責事項</h2>
+      <p>本シミュレーターの計算結果は、入力された条件に基づく理論上の試算であり、将来の運用成果や配当金額を保証するものではありません。実際の配当金は、企業業績による減配・無配、株価変動、為替、税制改正、手数料などにより大きく異なる可能性があります。</p>
+      <p>本サイトは特定の金融商品・銘柄の売買を推奨するものではありません。投資に関する最終決定はご自身の判断と責任において行ってください。本サイトの情報を利用したことにより生じたいかなる損害についても、運営者は一切の責任を負いません。</p>
+      <p>本サイトにはアフィリエイト広告（PR）が含まれる場合があります。</p>
+      <p class="copyright">&copy; <span id="year"></span> YOCシミュレーター</p>
+    </div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
