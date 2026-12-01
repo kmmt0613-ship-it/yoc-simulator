@@ -229,6 +229,80 @@ input[type="range"]:focus-visible { outline: 2px solid var(--navy); outline-offs
   border: 1px solid #a7f3d0;
 }
 
+.prose h4 { margin: 0 0 6px; font-size: 15px; color: var(--navy); }
+.prose ol { padding-left: 1.5em; }
+.prose .note { font-size: 13px; color: var(--muted); }
+.prose .note strong { color: var(--text); }
+.content { scroll-margin-top: 72px; }
+
+/* YOC 具体例 */
+.example-steps { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: stretch; gap: 12px; margin: 12px 0 16px; }
+.example-step {
+  padding: 14px 16px; border: 1px solid var(--border); border-top: 4px solid var(--navy);
+  border-radius: 10px; background: var(--surface);
+}
+.example-step.accent { border-top-color: var(--emerald); background: var(--emerald-soft); }
+.step-label { display: inline-block; font-size: 12px; font-weight: 700; color: var(--muted); }
+.example-step .step-main { margin: 4px 0; font-size: 15px; font-weight: 700; }
+.example-step .step-result { margin: 0; font-size: 14px; }
+.example-step .step-result strong { color: var(--navy); font-size: 16px; }
+.example-step.accent .step-result strong:last-child { color: var(--emerald-dark); }
+.example-arrow { display: grid; place-items: center; font-size: 22px; font-weight: 700; color: var(--emerald); }
+
+/* 比較カード */
+.compare-grid, .preset-guide { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 12px 0 16px; }
+.preset-guide { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.compare-card, .preset-guide-card {
+  padding: 14px 16px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface);
+  box-shadow: inset 3px 0 0 var(--navy);
+}
+.compare-card.accent { box-shadow: inset 3px 0 0 var(--emerald); background: var(--emerald-soft); }
+.compare-card.accent h4 { color: var(--emerald-dark); }
+.compare-card p, .preset-guide-card p { margin: 0; font-size: 14px; }
+.compare-formula, .preset-guide-spec {
+  margin-bottom: 6px !important; font-weight: 700; color: var(--text);
+}
+.preset-guide-spec { font-size: 13px !important; color: var(--muted) !important; font-variant-numeric: tabular-nums; }
+
+/* 解説内の表 */
+.guide-table-wrap { max-height: none; margin: 12px 0; }
+.guide-table { min-width: 560px; }
+.tax-table { min-width: 0; }
+.guide-table th, .guide-table td { text-align: left; }
+.guide-table td, .tax-table td { white-space: normal; }
+.guide-table td:first-child, .tax-table td:first-child { text-align: left; position: static; }
+.guide-table th:first-child, .tax-table th:first-child { left: auto; text-align: left; }
+.guide-table td:nth-child(3) { text-align: left; color: var(--muted); font-size: 13px; }
+.guide-table td:nth-child(2) { white-space: nowrap; }
+
+/* FAQ */
+.faq-list { display: flex; flex-direction: column; gap: 10px; }
+.faq-item {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  box-shadow: var(--shadow); overflow: hidden;
+}
+.faq-item summary {
+  display: flex; align-items: flex-start; gap: 12px; padding: 16px 48px 16px 18px;
+  position: relative; cursor: pointer; list-style: none; font-weight: 700; font-size: 15px; color: var(--navy);
+}
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary::after {
+  content: ""; position: absolute; right: 20px; top: 22px; width: 9px; height: 9px;
+  border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted);
+  transform: rotate(45deg); transition: transform .2s;
+}
+.faq-item[open] summary::after { transform: rotate(-135deg); top: 26px; }
+.faq-item summary:hover { background: var(--navy-soft); }
+.faq-item summary:focus-visible { outline: 2px solid var(--navy); outline-offset: -2px; }
+.faq-q {
+  flex: none; display: grid; place-items: center; min-width: 32px; height: 24px; padding: 0 6px;
+  border-radius: 6px; background: var(--navy); color: #fff; font-size: 12px; line-height: 1;
+  margin-top: 1px;
+}
+.faq-title { flex: 1; min-width: 0; line-height: 1.6; }
+.faq-a { padding: 0 18px 16px 62px; }
+.faq-a p { margin: 0; font-size: 14px; line-height: 1.8; }
+
 .section-title { font-size: 20px; color: var(--navy); margin: 0 0 4px; }
 .section-lead { margin: 0 0 16px; color: var(--muted); font-size: 14px; }
 .pr-label { display: inline-block; margin-left: 6px; padding: 0 6px; border: 1px solid var(--muted); border-radius: 4px; font-size: 11px; line-height: 1.6; }
@@ -271,6 +345,13 @@ input[type="range"]:focus-visible { outline: 2px solid var(--navy); outline-offs
   .summary-card { padding: 14px 16px; }
   .chart-wrap { height: 280px; }
   .cta-grid { grid-template-columns: 1fr; }
+  .example-steps { grid-template-columns: 1fr; gap: 6px; }
+  .example-arrow { transform: rotate(90deg); }
+  .compare-grid, .preset-guide { grid-template-columns: 1fr; }
+  .faq-item summary { padding: 14px 40px 14px 14px; gap: 10px; font-size: 14px; }
+  .faq-item summary::after { right: 16px; top: 20px; }
+  .faq-item[open] summary::after { top: 24px; }
+  .faq-a { padding: 0 14px 14px 14px; }
   .data-table { font-size: 13px; }
   .data-table th, .data-table td { padding: 8px 10px; }
 }

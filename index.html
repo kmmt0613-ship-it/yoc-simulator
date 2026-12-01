@@ -45,13 +45,28 @@
         "mainEntity": [
           {
             "@type": "Question",
-            "name": "YOC（取得利回り）とは何ですか？",
-            "acceptedAnswer": { "@type": "Answer", "text": "YOC（Yield on Cost）は、現在受け取っている年間配当金を、自分が実際に投じた元本（取得価額）で割った利回りです。増配が続くと、株価に関係なくYOCは上昇していきます。" }
+            "name": "増配率は毎年一定で計算されていますか？",
+            "acceptedAnswer": { "@type": "Answer", "text": "はい。本シミュレーターでは、入力した「年間増配率」で毎年一定に配当が増えると仮定しています。実際の増配率は業績や配当方針によって年ごとに変動し、据え置きや減配の年もあります。長期の平均的な増配率をイメージして入力するか、低め・高めの数値で複数回試算して幅を持って確認することをおすすめします。" }
           },
           {
             "@type": "Question",
-            "name": "配当利回りとYOCの違いは何ですか？",
-            "acceptedAnswer": { "@type": "Answer", "text": "配当利回りは現在の株価を基準にした利回り、YOCは自分の取得価額を基準にした利回りです。長期保有で増配が続くほど、YOCは購入時の配当利回りより高くなります。" }
+            "name": "配当再投資をONにした場合、購入単価や利回りはどう扱われますか？",
+            "acceptedAnswer": { "@type": "Answer", "text": "配当再投資をONにすると、前年に受け取った税引後の配当金をすべて翌年に再投資します。再投資分は「初期配当利回り」と同じ利回りで買い増すと仮定しており、株価の変動による購入単価の変化は考慮していません。また、再投資分は配当から生まれたお金のため「自己資金累計」には含めず、YOCは「税引前配当 ÷ 自己資金累計」で計算しています。そのため、再投資ONではYOCがより速く上昇します。" }
+          },
+          {
+            "@type": "Question",
+            "name": "減配リスクはどう考えればよいですか？",
+            "acceptedAnswer": { "@type": "Answer", "text": "本シミュレーターは減配・無配を考慮していないため、結果は増配が続いた場合の理論値です。減配リスクに備えるには、年間増配率を0〜2%程度の保守的な値に下げて試算し、悲観シナリオでも目標に届くかを確認する方法が有効です。実際の投資では、配当性向、業績の安定性、累進配当などの配当方針、業種の分散も合わせて確認しましょう。" }
+          },
+          {
+            "@type": "Question",
+            "name": "新NISAの成長投資枠（1,200万円）や生涯投資枠（1,800万円）の試算はできますか？",
+            "acceptedAnswer": { "@type": "Answer", "text": "はい、試算できます。初期投資額や年間追加投資額に、成長投資枠の1,200万円や生涯投資枠の1,800万円を想定した金額を入力してください。プリセット「新NISA満額一括」では1,800万円を投資した状態を試算できます。ただし、本ツールは年間投資枠（成長投資枠240万円・合計360万円）や生涯投資枠の上限チェックを行っていないため、実際に1,800万円の枠を埋めるには最短でも5年かかる点にご注意ください。" }
+          },
+          {
+            "@type": "Question",
+            "name": "入力した数値やURLをSNSでシェアしても個人情報は漏れませんか？",
+            "acceptedAnswer": { "@type": "Answer", "text": "共有URLに含まれるのは、初期投資額・年間追加投資額・配当利回り・増配率・運用年数・口座区分・配当再投資の有無といった入力条件の数値だけです。氏名や保有銘柄などの個人情報は含まれず、計算はすべてブラウザ内で行われるため、入力内容がサーバーに送信・保存されることもありません。ただし、URLには投資額が含まれるため、資産額を知られたくない場合は共有前に数値を調整してください。" }
           }
         ]
       }
@@ -74,6 +89,7 @@
       <nav class="header-nav" aria-label="ページ内リンク">
         <a href="#tool">シミュレーター</a>
         <a href="#about">YOCとは</a>
+        <a href="#faq">よくある質問</a>
         <a href="#services">おすすめ口座</a>
       </nav>
     </div>
@@ -237,17 +253,159 @@
     <!-- 解説 -->
     <section id="about" class="container content">
       <article class="panel prose">
-        <h2>YOC（取得利回り）とは？</h2>
-        <p><strong>YOC（Yield on Cost）</strong>とは、現在受け取っている年間配当金を、<strong>自分が実際に投じた元本（取得価額）</strong>で割った利回りのことです。</p>
+        <h2>YOC（取得利回り）とは？なぜ高配当株投資で重要なのか</h2>
+        <p><strong>YOC（Yield on Cost）</strong>とは、現在受け取っている年間配当金を、<strong>自分が実際に投じた元本（取得価額）</strong>で割った利回りのことです。日本語では「取得利回り」や「簿価利回り」とも呼ばれます。</p>
         <div class="formula">YOC（%）＝ 年間配当金 ÷ 自己資金累計 × 100</div>
-        <p>例えば、配当利回り4%の株を100万円分購入した場合、最初の年間配当は4万円（YOC 4%）です。その後、企業が毎年5%ずつ増配を続けると、15年後には年間配当が約8.3万円となり、<strong>YOCは約8.3%</strong>まで上昇します。株価がいくらになっていても、自分にとっての利回りは育ち続けるのが特徴です。</p>
-        <h3>配当利回りとの違い</h3>
-        <ul>
-          <li><strong>配当利回り</strong>：「現在の株価」に対する利回り。株価が上がると下がる。</li>
-          <li><strong>YOC</strong>：「自分の取得価額」に対する利回り。増配が続けば上がり続ける。</li>
-        </ul>
-        <p>そのため、高配当株投資では「今の利回りが高いか」だけでなく、「増配が続くか（増配率）」が長期の成果を大きく左右します。</p>
 
+        <h3>具体例：株価1,000円・配当30円の株を買った場合</h3>
+        <div class="example-steps">
+          <div class="example-step">
+            <span class="step-label">購入時</span>
+            <p class="step-main">株価 1,000円／配当 30円</p>
+            <p class="step-result">配当利回り <strong>3.0%</strong> ＝ YOC <strong>3.0%</strong></p>
+          </div>
+          <div class="example-arrow" aria-hidden="true">→</div>
+          <div class="example-step accent">
+            <span class="step-label">増配を重ねて数年後</span>
+            <p class="step-main">配当 60円（株価は2,000円に上昇）</p>
+            <p class="step-result">配当利回り <strong>3.0%</strong>／YOC <strong>6.0%</strong></p>
+          </div>
+        </div>
+        <p>増配に合わせて株価も上がると、これから買う人にとっての配当利回りは3%のままです。しかし、1,000円で買った人にとっては<strong>「1,000円の元本から毎年60円」＝ YOC 6%</strong>。株価がいくらになっていても、自分にとっての利回りは増配とともに育っていきます。</p>
+
+        <h3>配当利回りとYOCの違い</h3>
+        <div class="compare-grid">
+          <div class="compare-card">
+            <h4>配当利回り</h4>
+            <p class="compare-formula">年間配当 ÷ <strong>現在の株価</strong></p>
+            <p>市場で「今から買う人」にとっての利回り。株価が上がると下がり、株価が下がると上がる。</p>
+          </div>
+          <div class="compare-card accent">
+            <h4>YOC（取得利回り）</h4>
+            <p class="compare-formula">年間配当 ÷ <strong>自分の取得価額</strong></p>
+            <p>「すでに保有している自分」にとっての利回り。株価に関係なく、増配が続けば上がり続ける。</p>
+          </div>
+        </div>
+
+        <h3>なぜ高配当株投資でYOCが重要なのか</h3>
+        <ul>
+          <li><strong>将来の配当収入を見積もれる</strong>：YOC × 投資元本 ＝ 年間配当。目標の配当額に必要な元本や年数を逆算できます。</li>
+          <li><strong>「今の利回り」だけで選ぶ落とし穴を避けられる</strong>：利回り4%・増配なしの株は何年保有してもYOC 4%のままですが、利回り2.5%・増配10%の株は約6年でYOCが逆転します。</li>
+          <li><strong>長期保有の判断軸になる</strong>：株価が一時的に下落しても、増配が続いていればYOCは下がりません。</li>
+        </ul>
+      </article>
+    </section>
+
+    <section id="growth-guide" class="container content">
+      <article class="panel prose">
+        <h2>増配率の目安とシミュレーションの使い方</h2>
+        <p>年間増配率は、シミュレーション結果を最も大きく左右する項目です。水準は銘柄や時期によって大きく異なりますが、日本株では以下が一つの目安になります。</p>
+        <div class="table-scroll guide-table-wrap" tabindex="0" aria-label="増配率の目安（横スクロール可）">
+          <table class="data-table guide-table">
+            <thead>
+              <tr>
+                <th scope="col">タイプ</th>
+                <th scope="col">年間増配率の目安</th>
+                <th scope="col">特徴</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>累進配当・高配当の大型株</td>
+                <td class="yoc">年3〜5%程度</td>
+                <td>減配しない方針を掲げる銘柄が多く、配当は安定。増配ペースは緩やか。</td>
+              </tr>
+              <tr>
+                <td>連続増配株（中型・成長企業）</td>
+                <td class="yoc">年5〜8%程度</td>
+                <td>利益成長に合わせて増配。初期利回りは低めでも、長期でYOCが伸びやすい。</td>
+              </tr>
+              <tr>
+                <td>高成長の連続増配株</td>
+                <td class="yoc">年10%以上</td>
+                <td>同じペースが長期間続くとは限らない。強気シナリオとして参照。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note">※過去の増配実績は将来の増配を保証するものではありません。20年・30年の長期試算では、<strong>年3〜5%程度の控えめな増配率</strong>を基本シナリオにするのがおすすめです。</p>
+
+        <h3>3つのプリセットの活用法</h3>
+        <div class="preset-guide">
+          <div class="preset-guide-card">
+            <h4>高配当・安定型</h4>
+            <p class="preset-guide-spec">利回り4.0%／増配3.0%／20年</p>
+            <p>累進配当の大型株や高配当ETFが中心のポートフォリオを想定。最初から配当収入を得たい人の基本シナリオです。</p>
+          </div>
+          <div class="preset-guide-card">
+            <h4>連続増配・成長型</h4>
+            <p class="preset-guide-spec">利回り2.5%／増配10.0%／20年</p>
+            <p>初期利回りは低くても増配率が高いケース。「安定型」と切り替えて、何年目にYOCや配当額が逆転するかを比べてみましょう。</p>
+          </div>
+          <div class="preset-guide-card">
+            <h4>新NISA満額一括</h4>
+            <p class="preset-guide-spec">1,800万円／利回り3.5%／増配5.0%</p>
+            <p>新NISAの生涯投資枠を使い切った状態の試算。非課税で受け取れる配当がどこまで育つかの目安になります。</p>
+          </div>
+        </div>
+
+        <h3>おすすめの使い方</h3>
+        <ol>
+          <li>プリセットを選んで全体像をつかむ</li>
+          <li>初期投資額・年間追加投資額を自分の計画に合わせて調整する</li>
+          <li>年間増配率を「控えめ（2〜3%）」「標準（5%）」「強気（8%以上）」と変えて、結果の幅を確認する</li>
+          <li>気に入った条件は「URLで結果を共有」でコピーし、ブックマークしておく</li>
+        </ol>
+      </article>
+    </section>
+
+    <section id="tax" class="container content">
+      <article class="panel prose">
+        <h2>新NISAと特定口座での手取り配当金の差（税制メリット）</h2>
+        <p>特定口座（課税口座）で受け取る国内株の配当金には、<strong>20.315%</strong>（所得税・復興特別所得税15.315%＋住民税5%）の税金がかかります。新NISA口座ならこれが<strong>非課税</strong>になり、配当金を満額受け取れます。</p>
+        <p>単年で見れば差は約2割ですが、<strong>配当再投資を続けると、その差は複利で広がります</strong>。課税口座では毎年、配当の約2割が再投資に回らず、その分が生むはずだった将来の配当と、さらにその再投資までが失われるためです。</p>
+
+        <h3>試算例：「高配当・安定型」プリセット（20年・配当再投資ON）</h3>
+        <p class="note">初期100万円＋毎年30万円追加（自己資金累計670万円）、初期利回り4.0%、増配率3.0%</p>
+        <div class="table-scroll guide-table-wrap" tabindex="0" aria-label="新NISAと特定口座の比較（横スクロール可）">
+          <table class="data-table tax-table">
+            <thead>
+              <tr>
+                <th scope="col">項目</th>
+                <th scope="col">新NISA</th>
+                <th scope="col">特定口座</th>
+                <th scope="col">差</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>20年目の年間配当（税引後）</td>
+                <td class="yoc">約59.3万円</td>
+                <td>約42.9万円</td>
+                <td>約16.4万円</td>
+              </tr>
+              <tr>
+                <td>20年目のYOC</td>
+                <td class="yoc">8.85%</td>
+                <td>8.03%</td>
+                <td>0.82pt</td>
+              </tr>
+              <tr>
+                <td>20年間の累計配当（税引後）</td>
+                <td class="yoc">約523.9万円</td>
+                <td>約390.6万円</td>
+                <td>約133.3万円</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>20年目の手取り配当は、単純な税率差（約1.26倍）を上回る<strong>約1.38倍</strong>の差になります。運用期間を30年にすると、累計配当の差は約420万円まで広がります。長期で配当再投資を行うなら、まず新NISA枠を優先して活用するのが合理的です。</p>
+        <p class="note">※上のシミュレーターで口座区分を切り替えると、ご自身の条件での差を確認できます。なお、米国株など外国株の配当には現地での課税（米国は10%）があり、新NISAでもこの外国税は非課税になりません。</p>
+      </article>
+    </section>
+
+    <section id="assumptions" class="container content">
+      <article class="panel prose">
         <h2>計算の前提条件</h2>
         <ul>
           <li>1年目の配当は「初期投資額 × 初期配当利回り」で計算します。</li>
@@ -260,6 +418,33 @@
           <li>YOCは「税引前配当 ÷ 自己資金累計」で算出しています。</li>
         </ul>
       </article>
+    </section>
+
+    <section id="faq" class="container content">
+      <h2 class="section-title">よくある質問（FAQ）</h2>
+      <p class="section-lead">シミュレーターの計算方法や使い方についてのよくある質問です。</p>
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary><span class="faq-q">Q1</span><span class="faq-title">増配率は毎年一定で計算されていますか？</span></summary>
+          <div class="faq-a"><p>はい。本シミュレーターでは、入力した「年間増配率」で毎年一定に配当が増えると仮定しています。実際の増配率は業績や配当方針によって年ごとに変動し、据え置きや減配の年もあります。長期の平均的な増配率をイメージして入力するか、低め・高めの数値で複数回試算して幅を持って確認することをおすすめします。</p></div>
+        </details>
+        <details class="faq-item">
+          <summary><span class="faq-q">Q2</span><span class="faq-title">配当再投資をONにした場合、購入単価や利回りはどう扱われますか？</span></summary>
+          <div class="faq-a"><p>配当再投資をONにすると、前年に受け取った税引後の配当金をすべて翌年に再投資します。再投資分は「初期配当利回り」と同じ利回りで買い増すと仮定しており、株価の変動による購入単価の変化は考慮していません。また、再投資分は配当から生まれたお金のため「自己資金累計」には含めず、YOCは「税引前配当 ÷ 自己資金累計」で計算しています。そのため、再投資ONではYOCがより速く上昇します。</p></div>
+        </details>
+        <details class="faq-item">
+          <summary><span class="faq-q">Q3</span><span class="faq-title">減配リスクはどう考えればよいですか？</span></summary>
+          <div class="faq-a"><p>本シミュレーターは減配・無配を考慮していないため、結果は増配が続いた場合の理論値です。減配リスクに備えるには、年間増配率を0〜2%程度の保守的な値に下げて試算し、悲観シナリオでも目標に届くかを確認する方法が有効です。実際の投資では、配当性向、業績の安定性、累進配当などの配当方針、業種の分散も合わせて確認しましょう。</p></div>
+        </details>
+        <details class="faq-item">
+          <summary><span class="faq-q">Q4</span><span class="faq-title">新NISAの成長投資枠（1,200万円）や生涯投資枠（1,800万円）の試算はできますか？</span></summary>
+          <div class="faq-a"><p>はい、試算できます。初期投資額や年間追加投資額に、成長投資枠の1,200万円や生涯投資枠の1,800万円を想定した金額を入力してください。プリセット「新NISA満額一括」では1,800万円を投資した状態を試算できます。ただし、本ツールは年間投資枠（成長投資枠240万円・合計360万円）や生涯投資枠の上限チェックを行っていないため、実際に1,800万円の枠を埋めるには最短でも5年かかる点にご注意ください。</p></div>
+        </details>
+        <details class="faq-item">
+          <summary><span class="faq-q">Q5</span><span class="faq-title">入力した数値やURLをSNSでシェアしても個人情報は漏れませんか？</span></summary>
+          <div class="faq-a"><p>共有URLに含まれるのは、初期投資額・年間追加投資額・配当利回り・増配率・運用年数・口座区分・配当再投資の有無といった入力条件の数値だけです。氏名や保有銘柄などの個人情報は含まれず、計算はすべてブラウザ内で行われるため、入力内容がサーバーに送信・保存されることもありません。ただし、URLには投資額が含まれるため、資産額を知られたくない場合は共有前に数値を調整してください。</p></div>
+        </details>
+      </div>
     </section>
 
     <!-- CTA -->
