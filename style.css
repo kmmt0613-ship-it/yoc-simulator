@@ -417,6 +417,21 @@ input[type="range"]:focus-visible { outline: 2px solid var(--navy); outline-offs
 .nisa-cap-status:empty { display: none; }
 .lg-bar--nisa { background: #60a5fa; }
 
+/* 年別詳細：併用時の「うちNISA」2段表示 */
+.data-table .cell-main, .data-table .cell-sub { display: block; }
+.data-table .cell-sub {
+  margin-top: 2px; font-size: 0.72rem; line-height: 1.3; white-space: nowrap;
+  color: #2f6aa8; /* NISAのグラフ色（#60a5fa）を文字向けに落ち着かせた青 */
+  font-variant-numeric: tabular-nums;
+}
+.data-table.is-split td { padding-top: 10px; padding-bottom: 10px; line-height: 1.35; vertical-align: top; }
+.data-table.is-split td:first-child, .data-table.is-split td.yoc { vertical-align: middle; }
+@media (max-width: 720px) {
+  .data-table.is-split { min-width: 680px; }
+  .data-table.is-split td { padding-top: 9px; padding-bottom: 9px; }
+  .data-table .cell-sub { font-size: 0.7rem; margin-top: 3px; }
+}
+
 /* 初期配当利回り：年間配当金からの逆算・目安 */
 .label-group { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; min-width: 0; }
 .link-toggle {
@@ -517,6 +532,8 @@ input[type="range"]:focus-visible { outline: 2px solid var(--navy); outline-offs
   .data-table th span { font-size: 7pt; }
   .data-table thead { display: table-header-group; }
   .data-table tr { break-inside: avoid; }
+  .data-table.is-split td { padding-top: 0.8mm; padding-bottom: 0.8mm; line-height: 1.25; }
+  .data-table .cell-sub { margin-top: 0.2mm; font-size: 6.5pt; line-height: 1.2; }
 
   /* 出典 */
   .print-source {

@@ -158,19 +158,30 @@
   }
 
   function renderTable(rows) {
+    var nisa = state.account === 'combo' ? rows.nisa : null;
+    // 併用時は合算値の下に「うちNISA」の内訳を2段目として添える
+    function cell(total, nisaVal, d) {
+      var html = '<span class="cell-main">' + fmt(total, d) + '</span>';
+      if (nisa) html += '<span class="cell-sub">（うちNISA ' + fmt(nisaVal, d) + '）</span>';
+      return '<td>' + html + '</td>';
+    }
+
     var html = '';
     for (var i = 0; i < rows.length; i++) {
       var r = rows[i];
+      var n = nisa ? nisa[i] : {};
       html += '<tr>' +
         '<td>' + r.year + '</td>' +
-        '<td>' + fmt(r.principal, 0) + '</td>' +
-        '<td>' + fmt(r.pre, 2) + '</td>' +
-        '<td>' + fmt(r.post, 2) + '</td>' +
+        cell(r.principal, n.principal, 0) +
+        cell(r.pre, n.pre, 2) +
+        cell(r.post, n.post, 2) +
         '<td class="yoc">' + fmt(r.yoc, 2) + '</td>' +
-        '<td>' + fmt(r.cum, 2) + '</td>' +
+        cell(r.cum, n.cum, 2) +
         '</tr>';
     }
-    $('table-body').innerHTML = html;
+    var body = $('table-body');
+    body.parentNode.classList.toggle('is-split', !!nisa);
+    body.innerHTML = html;
   }
 
   var COLOR_NISA = '#60a5fa';
