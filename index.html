@@ -198,13 +198,6 @@
 
         <!-- 結果パネル -->
         <div class="results">
-          <div class="results-toolbar">
-            <button type="button" class="print-btn" id="print-btn">
-              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M19 8H5a3 3 0 0 0-3 3v6h4v4h12v-4h4v-6a3 3 0 0 0-3-3zm-3 11H8v-5h8v5zm3-7a1 1 0 1 1 0-2 1 1 0 0 1 0 2zM18 3H6v4h12V3z"/></svg>
-              試算レポートをPDF保存 / 印刷
-            </button>
-          </div>
-
           <!-- 印刷時のみ表示：入力条件の要約 -->
           <section class="print-only print-conditions" aria-hidden="true">
             <h2 class="print-heading">試算条件</h2>
@@ -243,7 +236,13 @@
           </div>
 
           <div class="panel table-panel">
-            <h2 class="panel-title">年別詳細</h2>
+            <div class="panel-head table-head">
+              <h2 class="panel-title">年別詳細</h2>
+              <button type="button" class="print-btn" id="print-btn">
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M19 8H5a3 3 0 0 0-3 3v6h4v4h12v-4h4v-6a3 3 0 0 0-3-3zm-3 11H8v-5h8v5zm3-7a1 1 0 1 1 0-2 1 1 0 0 1 0 2zM18 3H6v4h12V3z"/></svg>
+                試算レポートをPDF保存 / 印刷
+              </button>
+            </div>
             <div class="table-scroll" tabindex="0" aria-label="年別詳細テーブル（横スクロール可）">
               <table class="data-table">
                 <thead>

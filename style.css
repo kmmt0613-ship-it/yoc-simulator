@@ -387,19 +387,20 @@ input[type="range"]:focus-visible { outline: 2px solid var(--navy); outline-offs
   .data-table th, .data-table td { padding: 8px 10px; }
 }
 
-/* PDF保存（印刷）ボタン */
-.results-toolbar { display: flex; justify-content: flex-end; margin-bottom: -8px; }
+/* PDF保存（印刷）ボタン：「年別詳細」見出しの右端 */
+.table-head { justify-content: space-between; }
 .print-btn {
-  display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px;
-  border: 1px solid var(--navy); border-radius: 10px; background: var(--surface); color: var(--navy);
-  font: inherit; font-weight: 700; font-size: 14px; cursor: pointer; transition: background .15s, color .15s;
+  display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px;
+  border: 1px solid var(--navy); border-radius: 8px; background: var(--surface); color: var(--navy);
+  font: inherit; font-weight: 700; font-size: 13px; line-height: 1.4; cursor: pointer;
+  transition: background .15s;
 }
-.print-btn:hover { background: var(--navy); color: #fff; }
+.print-btn:hover { background: var(--navy-soft); }
 .print-btn:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
 .print-only { display: none; }
 @media (max-width: 720px) {
-  .results-toolbar { margin-bottom: -4px; }
-  .print-btn { width: 100%; justify-content: center; }
+  .table-head { flex-direction: column; align-items: stretch; gap: 10px; }
+  .print-btn { justify-content: center; padding: 10px 14px; }
 }
 
 /* ===== 印刷・PDF保存用（A4レポート） ===== */
@@ -415,7 +416,7 @@ input[type="range"]:focus-visible { outline: 2px solid var(--navy); outline-offs
 
   /* 非表示：ヘッダーナビ・入力パネル・アフィリエイト・解説記事・FAQ・フッター・ボタン */
   .site-header, .header-nav, .input-panel, .services, #about, #growth-guide, #tax, #assumptions, #faq,
-  .site-footer, .results-toolbar, .print-btn, .pr-notice, .hero-eyebrow, .hero-lead { display: none !important; }
+  .site-footer, .print-btn, .pr-notice, .hero-eyebrow, .hero-lead { display: none !important; }
 
   .print-only { display: block; }
   .container { max-width: none; padding: 0; }
