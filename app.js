@@ -11,24 +11,28 @@
     annual: { min: 0, max: 1000, step: 1, def: 30, q: 'a', decimals: 0 },
     yield: { min: 0.1, max: 15, step: 0.1, def: 3.5, q: 'y', decimals: 1 },
     growth: { min: 0, max: 20, step: 0.5, def: 5.0, q: 'g', decimals: 1 },
-    years: { min: 1, max: 40, step: 1, def: 20, q: 'n', decimals: 0 }
+    years: { min: 1, max: 40, step: 1, def: 20, q: 'n', decimals: 0 },
+    // 併用時の新NISA枠
+    nisaInitial: { min: 0, max: 1200, step: 1, def: 100, q: 'ni', decimals: 0, combo: true },
+    nisaAnnual: { min: 0, max: 240, step: 1, def: 120, q: 'na', decimals: 0, combo: true },
+    nisaYield: { min: 0.1, max: 15, step: 0.1, def: 3.5, q: 'ny', decimals: 1, combo: true },
+    nisaGrowth: { min: 0, max: 20, step: 0.5, def: 5.0, q: 'ng', decimals: 1, combo: true }
   };
+
+  var NISA_GROWTH_CAP = 1200; // 成長投資枠の上限（万円）
+  var ACCOUNTS = ['nisa', 'taxable', 'combo'];
 
   var PRESETS = {
     stable: { initial: 100, annual: 30, yield: 4.0, growth: 3.0, years: 20, account: 'nisa', reinvest: true },
     growth: { initial: 100, annual: 30, yield: 2.5, growth: 10.0, years: 20, account: 'nisa', reinvest: true },
-    nisaMax: { initial: 1800, annual: 0, yield: 3.5, growth: 5.0, years: 20, account: 'nisa', reinvest: true }
+    combo: {
+      initial: 200, annual: 0, yield: 4.0, growth: 3.0, years: 20, account: 'combo', reinvest: true,
+      nisaInitial: 120, nisaAnnual: 120, nisaYield: 3.5, nisaGrowth: 5.0
+    }
   };
 
-  var state = {
-    initial: FIELDS.initial.def,
-    annual: FIELDS.annual.def,
-    yield: FIELDS.yield.def,
-    growth: FIELDS.growth.def,
-    years: FIELDS.years.def,
-    account: 'nisa',
-    reinvest: true
-  };
+  var state = { account: 'nisa', reinvest: true };
+  Object.keys(FIELDS).forEach(function (k) { state[k] = FIELDS[k].def; });
 
   var chart = null;
   var $ = function (id) { return document.getElementById(id); };
@@ -54,34 +58,85 @@
   }
 
   /* ---------- 計算ロジック ---------- */
-  function simulate(p) {
-    var T = p.account === 'taxable' ? TAX_RATE : 0;
+  // 1口座分の年次計算。p.cap を指定すると、自己資金累計（初期＋追加）が cap に達した以降は追加投資を停止
+  function simulateAccount(p) {
+    var T = p.tax;
     var y0 = p.yield / 100;
     var g = p.growth / 100;
+    var cap = p.cap == null ? Infinity : p.cap;
     var rows = [];
     var principal = 0, pre = 0, post = 0, cum = 0;
 
     for (var t = 1; t <= p.years; t++) {
+      var added;
       if (t === 1) {
-        principal = p.initial;
-        pre = p.initial * y0;
+        added = Math.min(p.initial, cap);
+        principal = added;
+        pre = principal * y0;
       } else {
         var reinvestAmt = p.reinvest ? post : 0; // 前年の税引後配当
-        principal = principal + p.annual;
-        pre = pre * (1 + g) + (p.annual + reinvestAmt) * y0;
+        added = Math.min(p.annual, Math.max(0, cap - principal));
+        principal = principal + added;
+        pre = pre * (1 + g) + (added + reinvestAmt) * y0;
       }
       post = pre * (1 - T);
       cum += post;
       rows.push({
         year: t,
+        added: added,
         principal: principal,
         pre: pre,
         post: post,
         yoc: principal > 0 ? (pre / principal) * 100 : 0,
-        cum: cum
+        cum: cum,
+        capReached: principal >= cap
       });
     }
     return rows;
+  }
+
+  function simulate(s) {
+    if (s.account !== 'combo') {
+      return simulateAccount({
+        initial: s.initial, annual: s.annual, yield: s.yield, growth: s.growth,
+        years: s.years, reinvest: s.reinvest, tax: s.account === 'taxable' ? TAX_RATE : 0
+      });
+    }
+
+    // 併用：特定口座（課税）と新NISA枠（非課税・上限あり）を別々に計算して合算
+    var taxable = simulateAccount({
+      initial: s.initial, annual: s.annual, yield: s.yield, growth: s.growth,
+      years: s.years, reinvest: s.reinvest, tax: TAX_RATE
+    });
+    var nisa = simulateAccount({
+      initial: s.nisaInitial, annual: s.nisaAnnual, yield: s.nisaYield, growth: s.nisaGrowth,
+      years: s.years, reinvest: s.reinvest, tax: 0, cap: NISA_GROWTH_CAP
+    });
+
+    var rows = taxable.map(function (a, i) {
+      var b = nisa[i];
+      var principal = a.principal + b.principal;
+      var pre = a.pre + b.pre;
+      return {
+        year: a.year,
+        principal: principal,
+        pre: pre,
+        post: a.post + b.post,
+        yoc: principal > 0 ? (pre / principal) * 100 : 0,
+        cum: a.cum + b.cum,
+        taxablePost: a.post,
+        nisaPost: b.post
+      };
+    });
+    rows.taxable = taxable;
+    rows.nisa = nisa;
+    return rows;
+  }
+
+  // NISA枠が上限に達した年（未到達なら 0）
+  function nisaCapYear(nisaRows) {
+    for (var i = 0; i < nisaRows.length; i++) if (nisaRows[i].capReached) return nisaRows[i].year;
+    return 0;
   }
 
   /* ---------- 描画 ---------- */
@@ -90,7 +145,14 @@
     $('sum-final-div').textContent = fmt(last.post, 1);
     $('sum-monthly').textContent = fmt(last.post / 12, 2);
     $('sum-yoc').textContent = fmt(last.yoc, 2);
-    $('sum-yield0').textContent = fmt(state.yield, 1);
+    if (state.account === 'combo') {
+      // 併用時は1年目の合算YOC（加重平均の初期利回り）を起点として表示
+      $('sum-yield0-label').textContent = '1年目の合算';
+      $('sum-yield0').textContent = fmt(rows[0].yoc, 2);
+    } else {
+      $('sum-yield0-label').textContent = '初期利回り';
+      $('sum-yield0').textContent = fmt(state.yield, 1);
+    }
     $('sum-total').textContent = fmt(last.cum, 1);
     $('sum-principal').textContent = fmt(last.principal, 0);
   }
@@ -111,58 +173,91 @@
     $('table-body').innerHTML = html;
   }
 
+  var COLOR_NISA = '#60a5fa';
+  var chartMode = '';
+
+  var LEGENDS = {
+    single: '<span class="legend-item"><i class="lg-bar"></i>年間配当金（税引後・万円）</span>' +
+      '<span class="legend-item"><i class="lg-line"></i>YOC（%）</span>',
+    combo: '<span class="legend-item"><i class="lg-bar"></i>特定口座（税引後）</span>' +
+      '<span class="legend-item"><i class="lg-bar lg-bar--nisa"></i>新NISA（非課税）</span>' +
+      '<span class="legend-item"><i class="lg-line"></i>合算YOC（%）</span>'
+  };
+
+  function round2(v) { return Math.round(v * 100) / 100; }
+
+  function barDataset(label, data, color, hover) {
+    return {
+      type: 'bar',
+      label: label,
+      data: data,
+      yAxisID: 'yDiv',
+      stack: 'div',
+      backgroundColor: color,
+      hoverBackgroundColor: hover,
+      borderRadius: 4,
+      maxBarThickness: 28,
+      order: 2
+    };
+  }
+
+  function buildDatasets(rows, combo, pointRadius) {
+    var yocs = rows.map(function (r) { return round2(r.yoc); });
+    var bars = combo
+      ? [
+        barDataset('特定口座（税引後）', rows.map(function (r) { return round2(r.taxablePost); }), 'rgba(30, 58, 138, 0.85)', COLOR_NAVY),
+        barDataset('新NISA（非課税）', rows.map(function (r) { return round2(r.nisaPost); }), 'rgba(96, 165, 250, 0.9)', COLOR_NISA)
+      ]
+      : [barDataset('年間配当金（税引後）', rows.map(function (r) { return round2(r.post); }), 'rgba(30, 58, 138, 0.85)', COLOR_NAVY)];
+    return bars.concat([{
+      type: 'line',
+      label: combo ? '合算YOC' : 'YOC',
+      data: yocs,
+      yAxisID: 'yYoc',
+      borderColor: COLOR_EMERALD,
+      backgroundColor: COLOR_EMERALD,
+      borderWidth: 2.5,
+      pointRadius: pointRadius,
+      pointHoverRadius: 5,
+      pointBackgroundColor: '#fff',
+      pointBorderWidth: 2,
+      tension: 0.25,
+      order: 1
+    }]);
+  }
+
   function renderChart(rows) {
     if (typeof Chart === 'undefined') return; // CDN読み込み失敗時もテーブル等は動作させる
 
+    var combo = state.account === 'combo';
+    var mode = combo ? 'combo' : 'single';
     var labels = rows.map(function (r) { return r.year + '年目'; });
-    var divs = rows.map(function (r) { return Math.round(r.post * 100) / 100; });
-    var yocs = rows.map(function (r) { return Math.round(r.yoc * 100) / 100; });
     var isMobile = window.matchMedia('(max-width: 720px)').matches;
+    var pointRadius = rows.length > 25 || isMobile ? 0 : 3;
 
-    if (chart) {
+    if (mode !== chartMode) $('chart-legend').innerHTML = LEGENDS[mode];
+
+    // 同じモードならデータだけ差し替え（アニメーションを維持）
+    if (chart && mode === chartMode) {
+      var next = buildDatasets(rows, combo, pointRadius);
       chart.data.labels = labels;
-      chart.data.datasets[0].data = divs;
-      chart.data.datasets[1].data = yocs;
-      chart.data.datasets[1].pointRadius = rows.length > 25 || isMobile ? 0 : 3;
+      for (var i = 0; i < next.length; i++) {
+        chart.data.datasets[i].data = next[i].data;
+        chart.data.datasets[i].pointRadius = next[i].pointRadius;
+      }
       chart.update();
       return;
     }
+
+    // モードが変わったらデータセット構成が違うので作り直す
+    if (chart) chart.destroy();
+    chartMode = mode;
 
     Chart.defaults.font.family = '"Noto Sans JP", -apple-system, BlinkMacSystemFont, sans-serif';
     Chart.defaults.color = '#6b7280';
 
     chart = new Chart($('chart'), {
-      data: {
-        labels: labels,
-        datasets: [
-          {
-            type: 'bar',
-            label: '年間配当金（税引後）',
-            data: divs,
-            yAxisID: 'yDiv',
-            backgroundColor: 'rgba(30, 58, 138, 0.85)',
-            hoverBackgroundColor: COLOR_NAVY,
-            borderRadius: 4,
-            maxBarThickness: 28,
-            order: 2
-          },
-          {
-            type: 'line',
-            label: 'YOC',
-            data: yocs,
-            yAxisID: 'yYoc',
-            borderColor: COLOR_EMERALD,
-            backgroundColor: COLOR_EMERALD,
-            borderWidth: 2.5,
-            pointRadius: rows.length > 25 || isMobile ? 0 : 3,
-            pointHoverRadius: 5,
-            pointBackgroundColor: '#fff',
-            pointBorderWidth: 2,
-            tension: 0.25,
-            order: 1
-          }
-        ]
-      },
+      data: { labels: labels, datasets: buildDatasets(rows, combo, pointRadius) },
       options: {
         responsive: true,
         maintainAspectRatio: false,
@@ -177,20 +272,27 @@
             callbacks: {
               label: function (ctx) {
                 return ctx.dataset.yAxisID === 'yYoc'
-                  ? ' YOC: ' + fmt(ctx.parsed.y, 2) + '%'
-                  : ' 年間配当金（税引後）: ' + fmt(ctx.parsed.y, 2) + '万円';
-              }
+                  ? ' ' + ctx.dataset.label + ': ' + fmt(ctx.parsed.y, 2) + '%'
+                  : ' ' + ctx.dataset.label + ': ' + fmt(ctx.parsed.y, 2) + '万円';
+              },
+              footer: combo ? function (items) {
+                var total = 0;
+                items.forEach(function (it) { if (it.dataset.yAxisID === 'yDiv') total += it.parsed.y; });
+                return '合計（税引後）: ' + fmt(total, 2) + '万円';
+              } : undefined
             }
           }
         },
         scales: {
           x: {
+            stacked: combo,
             grid: { display: false },
             ticks: { autoSkip: true, maxRotation: 0, autoSkipPadding: 8 }
           },
           yDiv: {
             type: 'linear',
             position: 'left',
+            stacked: combo,
             beginAtZero: true,
             grid: { color: '#eef0f4' },
             border: { display: false },
@@ -203,12 +305,25 @@
             beginAtZero: true,
             grid: { drawOnChartArea: false },
             border: { display: false },
-            title: { display: !isMobile, text: 'YOC（%）', color: COLOR_EMERALD },
+            title: { display: !isMobile, text: combo ? '合算YOC（%）' : 'YOC（%）', color: COLOR_EMERALD },
             ticks: { color: COLOR_EMERALD, callback: function (v) { return v + '%'; } }
           }
         }
       }
     });
+  }
+
+  // 併用モードの表示切り替えとNISA上限の到達状況
+  function renderAccountMode(rows) {
+    var combo = state.account === 'combo';
+    document.body.classList.toggle('is-combo', combo);
+    $('nisa-panel').hidden = !combo;
+    if (!combo) return;
+    var y = nisaCapYear(rows.nisa);
+    var last = rows.nisa[rows.nisa.length - 1];
+    $('nisa-cap-status').textContent = y
+      ? '→ この条件では ' + y + '年目に上限1,200万円に到達し、以降のNISA追加投資は停止します。'
+      : '→ ' + state.years + '年目時点のNISA枠の累計投資額は ' + fmt(last.principal, 0) + '万円です（上限1,200万円まで残り ' + fmt(NISA_GROWTH_CAP - last.principal, 0) + '万円）。';
   }
 
   var rafId = 0;
@@ -218,6 +333,7 @@
     rafId = requestAnimationFrame(function () {
       rafId = 0;
       var rows = simulate(state);
+      renderAccountMode(rows);
       renderSummary(rows);
       renderChart(rows);
       renderTable(rows);
@@ -320,7 +436,10 @@
   /* ---------- URL共有 ---------- */
   function buildQuery() {
     var params = new URLSearchParams();
-    Object.keys(FIELDS).forEach(function (k) { params.set(FIELDS[k].q, String(state[k])); });
+    Object.keys(FIELDS).forEach(function (k) {
+      if (FIELDS[k].combo && state.account !== 'combo') return; // NISA枠は併用時のみ
+      params.set(FIELDS[k].q, String(state[k]));
+    });
     params.set('acc', state.account);
     params.set('r', state.reinvest ? '1' : '0');
     return params.toString();
@@ -332,7 +451,7 @@
       if (params.has(FIELDS[k].q)) state[k] = normalize(k, params.get(FIELDS[k].q));
     });
     var acc = params.get('acc');
-    if (acc === 'nisa' || acc === 'taxable') state.account = acc;
+    if (ACCOUNTS.indexOf(acc) !== -1) state.account = acc;
     var r = params.get('r');
     if (r === '0' || r === '1') state.reinvest = r === '1';
   }

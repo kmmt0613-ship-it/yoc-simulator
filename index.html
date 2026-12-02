@@ -61,7 +61,7 @@
           {
             "@type": "Question",
             "name": "新NISAの成長投資枠（1,200万円）や生涯投資枠（1,800万円）の試算はできますか？",
-            "acceptedAnswer": { "@type": "Answer", "text": "はい、試算できます。初期投資額や年間追加投資額に、成長投資枠の1,200万円や生涯投資枠の1,800万円を想定した金額を入力してください。プリセット「新NISA満額一括」では1,800万円を投資した状態を試算できます。ただし、本ツールは年間投資枠（成長投資枠240万円・合計360万円）や生涯投資枠の上限チェックを行っていないため、実際に1,800万円の枠を埋めるには最短でも5年かかる点にご注意ください。" }
+            "acceptedAnswer": { "@type": "Answer", "text": "はい、試算できます。口座区分で「併用（特定＋NISA）」を選ぶと、新NISA枠の条件を特定口座とは別に設定でき、NISA枠の累計投資額が成長投資枠の上限1,200万円に達した年以降は追加投資が自動で停止します。NISA年間追加投資額は成長投資枠の年間上限240万円まで入力できます。なお、つみたて投資枠を含む生涯投資枠1,800万円を想定する場合は、口座区分「新NISA」で初期投資額・年間追加投資額に想定額を入力してください（この場合は上限チェックを行いません）。" }
           },
           {
             "@type": "Question",
@@ -120,15 +120,15 @@
               <span class="preset-name">連続増配・成長型</span>
               <span class="preset-desc">利回り2.5%／増配10.0%</span>
             </button>
-            <button type="button" class="preset-btn" data-preset="nisaMax">
-              <span class="preset-name">新NISA満額一括</span>
-              <span class="preset-desc">1,800万円／増配5.0%</span>
+            <button type="button" class="preset-btn" data-preset="combo">
+              <span class="preset-name">特定＋新NISA併用</span>
+              <span class="preset-desc">特定200万＋NISA年120万</span>
             </button>
           </div>
 
           <div class="field">
             <div class="field-head">
-              <label for="initial-num">初期投資額</label>
+              <label for="initial-num">初期投資額<span class="combo-tag">特定口座</span></label>
               <div class="num-wrap"><input type="number" id="initial-num" data-key="initial" min="0" max="10000" step="1" inputmode="numeric"><span class="unit">万円</span></div>
             </div>
             <input type="range" id="initial-range" data-key="initial" min="0" max="10000" step="10" aria-label="初期投資額スライダー">
@@ -136,7 +136,7 @@
 
           <div class="field">
             <div class="field-head">
-              <label for="annual-num">年間追加投資額</label>
+              <label for="annual-num">年間追加投資額<span class="combo-tag">特定口座</span></label>
               <div class="num-wrap"><input type="number" id="annual-num" data-key="annual" min="0" max="1000" step="1" inputmode="numeric"><span class="unit">万円</span></div>
             </div>
             <input type="range" id="annual-range" data-key="annual" min="0" max="1000" step="1" aria-label="年間追加投資額スライダー">
@@ -145,7 +145,7 @@
           <div class="field">
             <div class="field-head">
               <div class="label-group">
-                <label for="yield-num">初期配当利回り</label>
+                <label for="yield-num">初期配当利回り<span class="combo-tag">特定口座</span></label>
                 <button type="button" class="link-toggle" id="div-calc-toggle" aria-expanded="false" aria-controls="div-calc">年間配当金から計算</button>
               </div>
               <div class="num-wrap"><input type="number" id="yield-num" data-key="yield" min="0.1" max="15" step="0.1" inputmode="decimal"><span class="unit">%</span></div>
@@ -164,7 +164,7 @@
 
           <div class="field">
             <div class="field-head">
-              <label for="growth-num">年間増配率</label>
+              <label for="growth-num">年間増配率<span class="combo-tag">特定口座</span></label>
               <div class="num-wrap"><input type="number" id="growth-num" data-key="growth" min="0" max="20" step="0.5" inputmode="decimal"><span class="unit">%</span></div>
             </div>
             <input type="range" id="growth-range" data-key="growth" min="0" max="20" step="0.5" aria-label="年間増配率スライダー">
@@ -189,8 +189,52 @@
                 <input type="radio" name="account" value="taxable">
                 <span>特定口座<small>税率20.315%</small></span>
               </label>
+              <label class="seg-option">
+                <input type="radio" name="account" value="combo">
+                <span>併用<small>特定＋NISA</small></span>
+              </label>
             </div>
           </fieldset>
+
+          <!-- 併用時のみ表示：新NISA枠の条件 -->
+          <div class="nisa-panel" id="nisa-panel" hidden>
+            <h3 class="nisa-panel-title">新NISA枠の条件<small>非課税</small></h3>
+
+            <div class="field">
+              <div class="field-head">
+                <label for="nisaInitial-num">NISA初期投資額</label>
+                <div class="num-wrap"><input type="number" id="nisaInitial-num" data-key="nisaInitial" min="0" max="1200" step="1" inputmode="numeric"><span class="unit">万円</span></div>
+              </div>
+              <input type="range" id="nisaInitial-range" data-key="nisaInitial" min="0" max="1200" step="10" aria-label="NISA初期投資額スライダー">
+            </div>
+
+            <div class="field">
+              <div class="field-head">
+                <label for="nisaAnnual-num">NISA年間追加投資額</label>
+                <div class="num-wrap"><input type="number" id="nisaAnnual-num" data-key="nisaAnnual" min="0" max="240" step="1" inputmode="numeric"><span class="unit">万円</span></div>
+              </div>
+              <input type="range" id="nisaAnnual-range" data-key="nisaAnnual" min="0" max="240" step="1" aria-label="NISA年間追加投資額スライダー">
+            </div>
+
+            <div class="field">
+              <div class="field-head">
+                <label for="nisaYield-num">NISA初期配当利回り</label>
+                <div class="num-wrap"><input type="number" id="nisaYield-num" data-key="nisaYield" min="0.1" max="15" step="0.1" inputmode="decimal"><span class="unit">%</span></div>
+              </div>
+              <input type="range" id="nisaYield-range" data-key="nisaYield" min="0.1" max="15" step="0.1" aria-label="NISA初期配当利回りスライダー">
+            </div>
+
+            <div class="field">
+              <div class="field-head">
+                <label for="nisaGrowth-num">NISA年間増配率</label>
+                <div class="num-wrap"><input type="number" id="nisaGrowth-num" data-key="nisaGrowth" min="0" max="20" step="0.5" inputmode="decimal"><span class="unit">%</span></div>
+              </div>
+              <input type="range" id="nisaGrowth-range" data-key="nisaGrowth" min="0" max="20" step="0.5" aria-label="NISA年間増配率スライダー">
+            </div>
+
+            <p class="nisa-note">※NISA枠の累計投資額（初期＋追加）が成長投資枠の上限1,200万円に達した年以降は、NISAへの追加投資を自動で停止します（配当の再投資分は枠の計算に含めていません）。運用年数・配当再投資の設定は両口座共通です。</p>
+            <p class="nisa-note nisa-cap-status" id="nisa-cap-status" role="status" aria-live="polite"></p>
+          </div>
 
           <div class="field toggle-field">
             <span class="toggle-label" id="reinvest-label">配当再投資</span>
@@ -223,9 +267,9 @@
               <p class="card-sub">月額換算 <strong id="sum-monthly">-</strong> 万円</p>
             </article>
             <article class="card summary-card accent">
-              <h3>最終年のYOC<small>（取得利回り）</small></h3>
+              <h3>最終年の<span class="combo-only">合算</span>YOC<small>（取得利回り）</small></h3>
               <p class="card-value"><span id="sum-yoc">-</span><span class="card-unit">%</span></p>
-              <p class="card-sub">初期利回り <strong id="sum-yield0">-</strong>% から</p>
+              <p class="card-sub"><span id="sum-yield0-label">初期利回り</span> <strong id="sum-yield0">-</strong>% から</p>
             </article>
             <article class="card summary-card">
               <h3>累計受取配当金<small>（税引後）</small></h3>
@@ -236,8 +280,8 @@
 
           <div class="panel chart-panel">
             <div class="panel-head">
-              <h2 class="panel-title">年間配当金とYOCの推移</h2>
-              <div class="legend" aria-hidden="true">
+              <h2 class="panel-title">年間配当金とYOCの推移<span class="combo-only">（特定＋NISA合算）</span></h2>
+              <div class="legend" id="chart-legend" aria-hidden="true">
                 <span class="legend-item"><i class="lg-bar"></i>年間配当金（税引後・万円）</span>
                 <span class="legend-item"><i class="lg-line"></i>YOC（%）</span>
               </div>
@@ -249,7 +293,7 @@
 
           <div class="panel table-panel">
             <div class="panel-head table-head">
-              <h2 class="panel-title">年別詳細</h2>
+              <h2 class="panel-title">年別詳細<span class="combo-only">（特定＋NISA合算）</span></h2>
               <button type="button" class="print-btn" id="print-btn">
                 <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M19 8H5a3 3 0 0 0-3 3v6h4v4h12v-4h4v-6a3 3 0 0 0-3-3zm-3 11H8v-5h8v5zm3-7a1 1 0 1 1 0-2 1 1 0 0 1 0 2zM18 3H6v4h12V3z"/></svg>
                 試算レポートをPDF保存 / 印刷
@@ -420,9 +464,9 @@
             <p>初期利回りは低くても増配率が高いケース。「安定型」と切り替えて、何年目にYOCや配当額が逆転するかを比べてみましょう。</p>
           </div>
           <div class="preset-guide-card">
-            <h4>新NISA満額一括</h4>
-            <p class="preset-guide-spec">1,800万円／利回り3.5%／増配5.0%</p>
-            <p>新NISAの生涯投資枠を使い切った状態の試算。非課税で受け取れる配当がどこまで育つかの目安になります。</p>
+            <h4>特定＋新NISA併用</h4>
+            <p class="preset-guide-spec">特定200万円＋NISA毎年120万円／20年</p>
+            <p>すでに特定口座で保有している株に、新NISAで毎年積み増すケース。口座ごとの税引後配当と、合算したYOCの推移を確認できます。</p>
           </div>
         </div>
 
@@ -490,7 +534,8 @@
           <li>毎年の追加投資と再投資分は、<strong>初期配当利回りと同じ利回り</strong>で新たに買い増すと仮定します。</li>
           <li>配当再投資ONの場合、前年の<strong>税引後</strong>配当をすべて再投資します（再投資分は自己資金累計に含みません）。</li>
           <li>特定口座では配当に一律20.315%（所得税・復興特別所得税15.315%＋住民税5%）が課税されるものとし、外国税や配当控除は考慮していません。</li>
-          <li>新NISAは非課税として計算しています。年間投資枠（360万円）・生涯投資枠（1,800万円）の上限チェックは行っていません。</li>
+          <li>新NISAは非課税として計算しています。口座区分「新NISA」では年間投資枠（360万円）・生涯投資枠（1,800万円）の上限チェックは行っていません。</li>
+          <li>口座区分「併用」では、特定口座と新NISA枠をそれぞれ年次計算して合算します。NISA枠は累計投資額（初期＋追加、再投資分を除く）が成長投資枠の上限1,200万円に達した時点で追加投資を停止し、合算YOCは「両口座の税引前配当の合計 ÷ 両口座の自己資金累計の合計」で算出します。</li>
           <li>株価の変動、減配・無配、売買手数料、為替の影響は考慮していません。</li>
           <li>YOCは「税引前配当 ÷ 自己資金累計」で算出しています。</li>
         </ul>
@@ -515,7 +560,7 @@
         </details>
         <details class="faq-item">
           <summary><span class="faq-q">Q4</span><span class="faq-title">新NISAの成長投資枠（1,200万円）や生涯投資枠（1,800万円）の試算はできますか？</span></summary>
-          <div class="faq-a"><p>はい、試算できます。初期投資額や年間追加投資額に、成長投資枠の1,200万円や生涯投資枠の1,800万円を想定した金額を入力してください。プリセット「新NISA満額一括」では1,800万円を投資した状態を試算できます。ただし、本ツールは年間投資枠（成長投資枠240万円・合計360万円）や生涯投資枠の上限チェックを行っていないため、実際に1,800万円の枠を埋めるには最短でも5年かかる点にご注意ください。</p></div>
+          <div class="faq-a"><p>はい、試算できます。口座区分で「併用（特定＋NISA）」を選ぶと、新NISA枠の条件を特定口座とは別に設定でき、NISA枠の累計投資額が成長投資枠の上限1,200万円に達した年以降は追加投資が自動で停止します。NISA年間追加投資額は成長投資枠の年間上限240万円まで入力できます。なお、つみたて投資枠を含む生涯投資枠1,800万円を想定する場合は、口座区分「新NISA」で初期投資額・年間追加投資額に想定額を入力してください（この場合は上限チェックを行いません）。</p></div>
         </details>
         <details class="faq-item">
           <summary><span class="faq-q">Q5</span><span class="faq-title">入力した数値やURLをSNSでシェアしても個人情報は漏れませんか？</span></summary>
@@ -555,18 +600,32 @@
     var PRINT_CHART_W = 700, PRINT_CHART_H = 300; // A4縦・左右余白12mmの印字幅（約700px）に合わせる
     function val(id) { return document.getElementById(id).value; }
     function fmt(n) { return Number(n).toLocaleString('ja-JP'); }
+    var ACCOUNT_LABELS = { nisa: '新NISA（非課税）', taxable: '特定口座（20.315%）', combo: '併用（特定＋新NISA）' };
     function buildConditions() {
-      var account = document.querySelector('input[name="account"]:checked');
+      var checked = document.querySelector('input[name="account"]:checked');
+      var account = checked ? checked.value : 'nisa';
+      var isCombo = account === 'combo';
+      var p = isCombo ? '特定｜' : '';
       var items = [
-        ['初期投資額', fmt(val('initial-num')) + ' 万円'],
-        ['年間追加投資額', fmt(val('annual-num')) + ' 万円'],
-        ['初期配当利回り', val('yield-num') + ' %'],
-        ['年間増配率', val('growth-num') + ' %'],
+        [p + '初期投資額', fmt(val('initial-num')) + ' 万円'],
+        [p + '年間追加投資額', fmt(val('annual-num')) + ' 万円'],
+        [p + '初期配当利回り', val('yield-num') + ' %'],
+        [p + '年間増配率', val('growth-num') + ' %']
+      ];
+      if (isCombo) {
+        items.push(
+          ['NISA｜初期投資額', fmt(val('nisaInitial-num')) + ' 万円'],
+          ['NISA｜年間追加投資額', fmt(val('nisaAnnual-num')) + ' 万円'],
+          ['NISA｜初期配当利回り', val('nisaYield-num') + ' %'],
+          ['NISA｜年間増配率', val('nisaGrowth-num') + ' %']
+        );
+      }
+      items.push(
         ['運用年数', val('years-num') + ' 年'],
-        ['口座区分', account && account.value === 'taxable' ? '特定口座（20.315%）' : '新NISA（非課税）'],
+        ['口座区分', ACCOUNT_LABELS[account] || ACCOUNT_LABELS.nisa],
         ['配当再投資', document.getElementById('reinvest').checked ? 'ON' : 'OFF'],
         ['作成日', new Date().toLocaleDateString('ja-JP')]
-      ];
+      );
       var dl = document.getElementById('print-conditions');
       dl.textContent = '';
       items.forEach(function (it) {

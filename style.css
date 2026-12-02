@@ -387,6 +387,34 @@ input[type="range"]:focus-visible { outline: 2px solid var(--navy); outline-offs
   .data-table th, .data-table td { padding: 8px 10px; }
 }
 
+/* 口座区分：3択 */
+.segmented { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.seg-option span { padding: 8px 4px; text-align: center; line-height: 1.35; }
+
+/* 併用（特定＋新NISA） */
+.combo-only, .combo-tag { display: none; }
+.is-combo .combo-only { display: inline; }
+.is-combo .combo-tag {
+  display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 4px; vertical-align: 1px;
+  background: var(--navy-soft); color: var(--navy); font-size: 11px; font-weight: 700; line-height: 1.6;
+}
+.nisa-panel {
+  margin: 0 0 18px; padding: 14px 14px 4px; border: 1px solid #bfdbfe; border-radius: 12px;
+  background: #f0f7ff; box-shadow: inset 3px 0 0 #60a5fa;
+}
+.nisa-panel[hidden] { display: none; }
+.nisa-panel-title { margin: 0 0 12px; font-size: 15px; color: var(--navy); }
+.nisa-panel-title small {
+  margin-left: 8px; padding: 1px 8px; border-radius: 999px; vertical-align: 1px;
+  background: var(--emerald-soft); color: var(--emerald-dark); font-size: 11px;
+}
+.nisa-panel .field { margin-bottom: 14px; }
+.nisa-panel .num-wrap input { background: var(--surface); }
+.nisa-note { margin: 0 0 10px; font-size: 11.5px; color: var(--muted); line-height: 1.6; }
+.nisa-cap-status { color: var(--navy); font-weight: 500; }
+.nisa-cap-status:empty { display: none; }
+.lg-bar--nisa { background: #60a5fa; }
+
 /* 初期配当利回り：年間配当金からの逆算・目安 */
 .label-group { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; min-width: 0; }
 .link-toggle {
