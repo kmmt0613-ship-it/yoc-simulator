@@ -376,12 +376,63 @@
     }
   }
 
+  /* ---------- 年間配当金から初期配当利回りを逆算 ---------- */
+  var DIV_CALC_HELP = '年間配当金 ÷ 初期投資額 × 100 で利回りを計算します。';
+
+  // 入力済みの年間配当金から利回りを計算して反映。反映したら true を返す
+  function applyDividendCalc() {
+    var input = $('div-calc-input');
+    var msg = $('div-calc-msg');
+    if ($('div-calc').hidden || input.value === '') { msg.textContent = DIV_CALC_HELP; return false; }
+    var div = parseFloat(input.value);
+    if (!isFinite(div) || div <= 0) { msg.textContent = '0より大きい金額を入力してください。'; return false; }
+    if (!(state.initial > 0)) { msg.textContent = '初期投資額を入力すると計算できます。'; return false; }
+
+    var raw = div / state.initial * 100;
+    state.yield = normalize('yield', raw);
+    syncField('yield');
+    var note = '';
+    if (raw < FIELDS.yield.min || raw > FIELDS.yield.max) {
+      note = '（計算値 ' + fmt(raw, 2) + '% は設定範囲外のため調整）';
+    }
+    msg.textContent = '→ 初期配当利回り ' + fmt(state.yield, 1) + '% を反映しました' + note;
+    return true;
+  }
+
+  function bindDividendCalc() {
+    var toggle = $('div-calc-toggle');
+    var panel = $('div-calc');
+    var input = $('div-calc-input');
+
+    toggle.addEventListener('click', function () {
+      var open = panel.hidden;
+      panel.hidden = !open;
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) {
+        input.focus();
+        if (applyDividendCalc()) onChange();
+      }
+    });
+
+    input.addEventListener('input', function () {
+      if (applyDividendCalc()) onChange();
+    });
+
+    // 開いている間は、初期投資額を変えたら利回りも追従させる
+    ['initial-range', 'initial-num'].forEach(function (id) {
+      $(id).addEventListener('input', function () {
+        if (applyDividendCalc()) onChange();
+      });
+    });
+  }
+
   /* ---------- 初期化 ---------- */
   function init() {
     $('year').textContent = new Date().getFullYear();
     restoreFromQuery();
     syncAll();
     bindInputs();
+    bindDividendCalc();
     markActivePreset();
     update();
   }

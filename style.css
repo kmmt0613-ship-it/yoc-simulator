@@ -387,6 +387,28 @@ input[type="range"]:focus-visible { outline: 2px solid var(--navy); outline-offs
   .data-table th, .data-table td { padding: 8px 10px; }
 }
 
+/* 初期配当利回り：年間配当金からの逆算・目安 */
+.label-group { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; min-width: 0; }
+.link-toggle {
+  padding: 0; border: 0; background: none; cursor: pointer;
+  font: inherit; font-size: 12px; color: var(--navy); text-decoration: underline; text-underline-offset: 2px;
+}
+.link-toggle::after { content: " ▾"; font-size: 10px; text-decoration: none; display: inline-block; margin-left: 2px; }
+.link-toggle[aria-expanded="true"]::after { content: " ▴"; }
+.link-toggle:hover { color: var(--navy-dark); text-decoration-thickness: 2px; }
+.link-toggle:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; border-radius: 2px; }
+.div-calc {
+  margin: 2px 0 8px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
+  background: var(--navy-soft);
+}
+.div-calc[hidden] { display: none; }
+.div-calc-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.div-calc-row label { font-size: 13px; font-weight: 500; }
+.div-calc-row label small { font-size: 11px; color: var(--muted); }
+.div-calc .num-wrap input { width: 88px; font-size: 15px; padding: 4px 8px; }
+.div-calc-msg { margin: 6px 0 0; font-size: 12px; color: var(--muted); line-height: 1.5; }
+.field-hint { margin: 2px 0 0; font-size: 12px; color: var(--muted); line-height: 1.5; }
+
 /* PDF保存（印刷）ボタン：「年別詳細」見出しの右端 */
 .table-head { justify-content: space-between; }
 .print-btn {

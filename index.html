@@ -144,10 +144,22 @@
 
           <div class="field">
             <div class="field-head">
-              <label for="yield-num">初期配当利回り</label>
+              <div class="label-group">
+                <label for="yield-num">初期配当利回り</label>
+                <button type="button" class="link-toggle" id="div-calc-toggle" aria-expanded="false" aria-controls="div-calc">年間配当金から計算</button>
+              </div>
               <div class="num-wrap"><input type="number" id="yield-num" data-key="yield" min="0.1" max="15" step="0.1" inputmode="decimal"><span class="unit">%</span></div>
             </div>
+            <!-- 年間配当金から初期配当利回りを逆算（開閉式） -->
+            <div class="div-calc" id="div-calc" hidden>
+              <div class="div-calc-row">
+                <label for="div-calc-input">現在の年間配当金<small>（税引前）</small></label>
+                <div class="num-wrap"><input type="number" id="div-calc-input" min="0" step="0.1" inputmode="decimal" placeholder="例 3.5"><span class="unit">万円</span></div>
+              </div>
+              <p class="div-calc-msg" id="div-calc-msg" role="status" aria-live="polite">年間配当金 ÷ 初期投資額 × 100 で利回りを計算します。</p>
+            </div>
             <input type="range" id="yield-range" data-key="yield" min="0.1" max="15" step="0.1" aria-label="初期配当利回りスライダー">
+            <p class="field-hint">目安：日本高配当株 3.5〜4.5% ／ 連続増配株 2.5〜3.0%</p>
           </div>
 
           <div class="field">
