@@ -347,7 +347,36 @@ input[type="range"]:focus-visible { outline: 2px solid var(--navy); outline-offs
 .cta-btn:hover { background: var(--emerald-dark); }
 .cta-btn:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
 
+/* 関連ツール */
+.related { margin-top: 32px; }
+.related .section-title { margin-bottom: 12px; }
+.related-card {
+  display: flex; align-items: center; gap: 20px; padding: 22px 24px;
+  border-left: 4px solid var(--emerald);
+}
+.related-icon {
+  flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 12px;
+  background: var(--emerald-soft); color: var(--emerald-dark);
+}
+.related-body { flex: 1; min-width: 0; }
+.related-body h3 { margin: 0 0 6px; font-size: 17px; color: var(--navy); line-height: 1.5; }
+.related-body p { margin: 0; font-size: 14px; color: var(--muted); }
+.related-btn {
+  flex: none; display: inline-block; padding: 12px 20px; border-radius: 10px; text-decoration: none;
+  border: 1px solid var(--navy); background: var(--surface); color: var(--navy);
+  font-weight: 700; font-size: 14px; white-space: nowrap; transition: background .15s, color .15s;
+}
+.related-btn:hover { background: var(--navy); color: #fff; }
+.related-btn:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+@media (max-width: 720px) {
+  .related-card { flex-direction: column; align-items: stretch; gap: 12px; padding: 18px 16px; }
+  .related-icon { width: 44px; height: 44px; }
+  .related-body h3 { font-size: 16px; }
+  .related-btn { text-align: center; }
+}
+
 /* Footer */
+.footer-related { margin: 20px 0 0 !important; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.12); }
 .site-footer { margin-top: 56px; padding: 32px 0 24px; background: #0f1d47; color: #c7d0e4; font-size: 13px; }
 .site-footer h2 { font-size: 15px; color: #fff; margin: 0 0 8px; }
 .site-footer p { margin: 0 0 8px; line-height: 1.8; }
@@ -483,7 +512,7 @@ input[type="range"]:focus-visible { outline: 2px solid var(--navy); outline-offs
 
   /* 非表示：ヘッダーナビ・入力パネル・アフィリエイト・解説記事・FAQ・フッター・ボタン */
   .site-header, .header-nav, .input-panel, .services, #about, #growth-guide, #tax, #assumptions, #faq,
-  .site-footer, .print-btn, .pr-notice, .hero-eyebrow, .hero-lead { display: none !important; }
+  .site-footer, .print-btn, .pr-notice, .hero-eyebrow, .hero-lead, .related { display: none !important; }
 
   .print-only { display: block; }
   .container { max-width: none; padding: 0; }
