@@ -386,3 +386,88 @@ input[type="range"]:focus-visible { outline: 2px solid var(--navy); outline-offs
   .data-table { font-size: 13px; }
   .data-table th, .data-table td { padding: 8px 10px; }
 }
+
+/* PDF保存（印刷）ボタン */
+.results-toolbar { display: flex; justify-content: flex-end; margin-bottom: -8px; }
+.print-btn {
+  display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px;
+  border: 1px solid var(--navy); border-radius: 10px; background: var(--surface); color: var(--navy);
+  font: inherit; font-weight: 700; font-size: 14px; cursor: pointer; transition: background .15s, color .15s;
+}
+.print-btn:hover { background: var(--navy); color: #fff; }
+.print-btn:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+.print-only { display: none; }
+@media (max-width: 720px) {
+  .results-toolbar { margin-bottom: -4px; }
+  .print-btn { width: 100%; justify-content: center; }
+}
+
+/* ===== 印刷・PDF保存用（A4レポート） ===== */
+@page { size: A4 portrait; margin: 12mm 12mm 14mm; }
+
+@media print {
+  html, body { background: #fff !important; }
+  body {
+    font-size: 10pt; line-height: 1.5; color: #111;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  *, *::before, *::after { box-shadow: none !important; }
+
+  /* 非表示：ヘッダーナビ・入力パネル・アフィリエイト・解説記事・FAQ・フッター・ボタン */
+  .site-header, .header-nav, .input-panel, .services, #about, #growth-guide, #tax, #assumptions, #faq,
+  .site-footer, .results-toolbar, .print-btn, .pr-notice, .hero-eyebrow, .hero-lead { display: none !important; }
+
+  .print-only { display: block; }
+  .container { max-width: none; padding: 0; }
+
+  /* ツールタイトル */
+  .hero { background: none !important; color: var(--navy); padding: 0 0 3mm; border-bottom: 2px solid var(--navy); }
+  .hero h1 { font-size: 16pt; margin: 0; }
+
+  /* レイアウト */
+  .tool { margin-top: 4mm; }
+  .tool-grid, .results { display: block; }
+  .results > * + * { margin-top: 4mm; }
+  .panel, .card { border: 1px solid #cfd6e4; border-radius: 6px; }
+  .panel { padding: 3mm 4mm; }
+  .panel-title { font-size: 11.5pt; margin: 0 0 2mm; }
+  .panel-head { margin-bottom: 2mm; }
+
+  /* 入力条件の要約 */
+  .print-heading { font-size: 11.5pt; color: var(--navy); margin: 0 0 2mm; }
+  .print-cond-grid {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5mm 4mm; margin: 0;
+    padding: 2.5mm 4mm; border: 1px solid #cfd6e4; border-radius: 6px; background: var(--navy-soft);
+  }
+  .print-cond-grid dt { font-size: 8pt; color: var(--muted); }
+  .print-cond-grid dd { margin: 0; font-size: 10pt; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+  /* 結果サマリーカード */
+  .summary-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3mm; break-inside: avoid; }
+  .summary-card { padding: 2.5mm 4mm; border-top-width: 3px; }
+  .summary-card h3 { font-size: 8.5pt; margin-bottom: 1mm; }
+  .card-value { font-size: 18pt; }
+  .card-unit { font-size: 9pt; }
+  .card-sub { font-size: 8.5pt; margin-top: 1mm; }
+
+  /* 推移グラフ */
+  .chart-panel { break-inside: avoid; }
+  .legend { font-size: 8pt; }
+  .chart-wrap { height: auto; }
+  .chart-wrap canvas { width: 100% !important; height: auto !important; }
+
+  /* 年間推移テーブル（複数ページ時は見出し行を繰り返す） */
+  .table-scroll { max-height: none; overflow: visible; border: 0; border-radius: 0; }
+  .data-table { min-width: 0; font-size: 8.5pt; }
+  .data-table th, .data-table td { padding: 1mm 2mm; position: static !important; }
+  .data-table th { font-size: 8pt; }
+  .data-table th span { font-size: 7pt; }
+  .data-table thead { display: table-header-group; }
+  .data-table tr { break-inside: avoid; }
+
+  /* 出典 */
+  .print-source {
+    margin: 5mm 0 0; padding-top: 2mm; border-top: 1px solid #cfd6e4;
+    font-size: 7.5pt; color: var(--muted); text-align: right;
+  }
+}
